@@ -69,7 +69,7 @@ Mỗi lần sửa số thì chạy lại `lock.mjs` rồi đẩy `locked.js`. L�
 Hai phần hiện mờ kèm khung **Liên hệ BDM** (WhatsApp có sẵn lời nhắn, Telegram) và ô nhập mã xem:
 
 - Slide 05 Tài khoản: rebate FX và vàng của **STD05** (ô trong bảng, thanh biểu đồ; đoạn ghi chú chi phí và lời thoại đổi sang bản không nhắc số STD05). Chi phí khách vẫn hiện.
-- Slide 09 KM: chương trình **KM đặc biệt MIB** (tiêu đề thành "tới ••• USD", biểu đồ bậc giả làm mờ, ẩn nút Tùy chỉnh bậc). Chương trình KM tháng IB và đối tượng IB không bị che.
+- Slide 09 KM: mở sẵn tab **KM tháng IB** (đứng trước, không che); tab **KM đặc biệt MIB** đứng sau và bị che (tiêu đề thành "tới ••• USD", biểu đồ bậc giả làm mờ, ẩn nút Tùy chỉnh bậc). Đối tượng IB chỉ thấy KM tháng IB.
 
 Nhập đúng mã thì mở cả hai, trình duyệt nhớ lại; menu có nút **Ẩn lại**. Người đã mở khóa bằng mã PP-… (khi không ở chế độ mở) thấy luôn. Tài khoản nào cần che: đặt `peek: true` trong `accounts` của `content.js`.
 
