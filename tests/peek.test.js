@@ -86,10 +86,17 @@ test("đã mở khóa bằng mã PP-… (chế độ khóa, không phải chế 
   assert.doesNotMatch(b.api.html("tai-khoan"), /peek-gate/);
 });
 
-test("chế độ mở, slide KM: KM đặc biệt MIB bị che (tiêu đề và HTML không có số bậc thật, không có nút Tùy chỉnh bậc); KM tháng IB vẫn hiện", { skip: skipPrivate }, async () => {
+test("chế độ mở, slide KM: mở sẵn tab KM tháng IB (đứng trước, không che); tab KM đặc biệt MIB đứng sau và bị che (tiêu đề và HTML không có số bậc thật, không có nút Tùy chỉnh bậc)", { skip: skipPrivate }, async () => {
   const tiers = loadLocked().data.mibTiers, en = (n) => new Intl.NumberFormat("en-US").format(n);
   const b = boot({ locked: true, open: true, meta });
   let h = b.api.html("m2");
+  const tabs = [...h.matchAll(/data-act="promo" data-v="(\w+)" aria-pressed="(\w+)"/g)].map((m) => `${m[1]}:${m[2]}`);
+  assert.equal(tabs.join(","), "ib:true,mib:false", "KM tháng IB trước và đang chọn, KM MIB sau");
+  assert.doesNotMatch(h, /peek-gate/);
+  assert.match(h, /IB monthly promo: up to USD/);
+  assert.match(h, /data-act="tiers-edit"/);
+  click(b, { act: "promo", v: "mib" });
+  h = b.api.html("m2");
   assert.match(h, /class="peek peek--m2"/);
   assert.match(h, /USD ••• a month/);
   for (const t of tiers) for (const v of [t.mib, t.deposit, t.lots]) assert.doesNotMatch(h, new RegExp(`\\b${en(v)}\\b`), `lộ ${v}`);
@@ -101,10 +108,12 @@ test("chế độ mở, slide KM: KM đặc biệt MIB bị che (tiêu đề và
   assert.match(h, /data-act="tiers-edit"/);
   // Đối tượng IB chỉ thấy KM tháng IB: không che gì
   assert.doesNotMatch(boot({ locked: true, open: true, meta, search: "?a=ib" }).api.html("m2"), /peek-gate/);
-  // Nhập đúng mã: hiện bảng thật
+  // Nhập đúng mã: tab KM MIB hiện bảng thật (mặc định vẫn mở tab KM tháng IB)
   const c = boot({ locked: true, open: true, meta });
   input(c, { peek: "1" }, TEST_CODE);
   await c.api.peek();
+  assert.equal(c.api.state.promo, "ib");
+  click(c, { act: "promo", v: "mib" });
   h = c.api.html("m2");
   assert.doesNotMatch(h, /peek-gate/);
   assert.match(h, new RegExp(en(Math.max(...tiers.map((t) => t.mib)))));

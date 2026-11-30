@@ -65,7 +65,8 @@
     present: qs.has("present"),
     idx: 0, step: 0, notes: false, started: 0, cur: null, menu: false,
     calc: { ...D.example }, ecn: { ...D.ecn.defaults }, metal: "fx", cmp: "std",
-    promo: "mib", cmpView: "h2h", h2h: h2hInit(), tierEdit: false, tiers: loadTiers(),
+    // Slide KM: mặc định mở KM tháng IB; KM đặc biệt MIB là tab thứ hai (che mờ tới khi nhập mã xem)
+    promo: "ib", cmpView: "h2h", h2h: h2hInit(), tierEdit: false, tiers: loadTiers(),
     addons: { ecn: false, swap: false }, swap: { fee: 2000, nd: 40000 }, client: { ...D.clientCashback.defaults }, extra: { filter: "all" },
     pay: { trade: isoOf(now()), apply: null, on: {}, calMonth: null },
     contact: { name: "", phone: "", email: "", note: "", status: "", errors: {} },
@@ -794,7 +795,7 @@
 
   R.m2 = () => {
     const s = S.m2, kind = promoKind();
-    const sw = state.aud === "mib" ? `<div class="promo-switch"><span class="addons-l">${L(s.switchLabel)}</span>${segBtns("promo", [["mib", L(s.promoMib)], ["ib", L(s.promoIb)]], kind, L(s.switchLabel))}</div>` : "";
+    const sw = state.aud === "mib" ? `<div class="promo-switch"><span class="addons-l">${L(s.switchLabel)}</span>${segBtns("promo", [["ib", L(s.promoIb)], ["mib", L(s.promoMib)]], kind, L(s.switchLabel))}</div>` : "";
     const edit = peekM2(kind) ? "" : `<div class="tier-bar"><button type="button" class="btn btn--ghost btn--sm" data-act="tiers-edit" aria-expanded="${state.tierEdit}">${ic("edit")}<span>${L(state.tierEdit ? s.editClose : s.edit)}</span></button>${isCustomTiers(kind) ? `<span class="badge badge--sm badge--custom">${L(s.custom)}</span>` : ""}</div>`;
     return sec("m2", `${sw}<div id="promo-body">${promoBody(kind)}</div>${edit}${state.tierEdit && !peekM2(kind) ? tierEditor(kind) : ""}`, "sec--soft", promoTitle(kind));
   };
