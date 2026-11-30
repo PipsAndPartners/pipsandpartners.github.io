@@ -27,7 +27,7 @@ Chỉ cần Node (không cài thêm gì). Máy có thư mục `private/` thì ch
 node --test "tests/*.test.js" "private/tests/*.test.js"
 ```
 
-Bộ công khai (`tests/`) kiểm tra: chức danh và WhatsApp (`bd`), slide IB/MIB là gì (`how`), mã hóa và khóa (`lock`, `lock-build`, `lock-ui`), không lộ nội dung đã khóa và không còn file cấu hình của nơi lưu trữ cũ (`leak`), slide Ưu đãi khác (`slide13`), slide Không hỗ trợ (`khong-ho-tro`), trang ưu đãi (`promotions`), hàm tính IB mới và add-on trong `calc.js` (`calc-ib`), QR (`qr`), ngày làm việc (`dates`), form liên hệ (`contact`), link đăng ký (`register`).
+Bộ công khai (`tests/`) kiểm tra: chức danh và WhatsApp (`bd`), slide IB/MIB là gì (`how`), mã hóa và khóa (`lock`, `lock-build`, `lock-ui`), che mờ bằng mã xem (`peek`), không lộ nội dung đã khóa và không còn file cấu hình của nơi lưu trữ cũ (`leak`), slide Ưu đãi khác (`slide13`), slide Không hỗ trợ (`khong-ho-tro`), trang ưu đãi (`promotions`), hàm tính IB mới và add-on trong `calc.js` (`calc-ib`), QR (`qr`), ngày làm việc (`dates`), form liên hệ (`contact`), link đăng ký (`register`).
 
 ## Điều khiển
 
@@ -64,6 +64,21 @@ node scripts/lock.mjs --rotate              # đổi khóa nội dung, giữ m�
 
 Mỗi lần sửa số thì chạy lại `lock.mjs` rồi đẩy `locked.js`. Lưu ý: mọi thứ từng đẩy lên GitHub trước đây vẫn nằm trong lịch sử repo; khóa chỉ bảo vệ từ lần đẩy kế tiếp.
 
+## Che mờ bằng mã xem (slide 5 và slide 9)
+
+Hai phần hiện mờ kèm khung **Liên hệ BDM** (WhatsApp có sẵn lời nhắn, Telegram) và ô nhập mã xem:
+
+- Slide 05 Tài khoản: rebate FX và vàng của **STD05** (ô trong bảng, thanh biểu đồ; đoạn ghi chú chi phí và lời thoại đổi sang bản không nhắc số STD05). Chi phí khách vẫn hiện.
+- Slide 09 KM: chương trình **KM đặc biệt MIB** (tiêu đề thành "tới ••• USD", biểu đồ bậc giả làm mờ, ẩn nút Tùy chỉnh bậc). Chương trình KM tháng IB và đối tượng IB không bị che.
+
+Nhập đúng mã thì mở cả hai, trình duyệt nhớ lại; menu có nút **Ẩn lại**. Người đã mở khóa bằng mã PP-… (khi không ở chế độ mở) thấy luôn. Tài khoản nào cần che: đặt `peek: true` trong `accounts` của `content.js`.
+
+```bash
+node scripts/peek-code.mjs 123456   # đổi mã xem (ai đã nhập mã cũ phải nhập lại)
+```
+
+`content.js` chỉ giữ SHA-256 của mã (`meta.peekCode`); mã gốc ghi ở `private/peek-code.txt`. Đây là lớp che trên giao diện, **không phải mã hóa**: khi còn che, HTML chỉ có số giả, nhưng số thật vẫn nằm trong `content.js` / `locked.js`, và slide Ví dụ, So sánh vẫn tính bằng số thật (thưởng KM MIB, chọn được STD05).
+
 ## Slide 11: Ví dụ MIB
 
 Một tháng của MIB có Sub-IB (chia rebate cho Sub-IB, thưởng KM MIB), có add-on ECN Q4 (chỉ Edge) và hoàn swap, mặc định tắt. Mô hình *IB mới* (công tắc **Mô hình**) đã bỏ khỏi slide từ 27/11/2026; các hàm tính `calc.ibMonth` / `calc.promoAddon` và trường `calc` của ưu đãi vẫn giữ trong code, giao diện cũ xem `git show 20959f0:app.js`.
@@ -96,6 +111,7 @@ Tên, chức danh (Business Development), Telegram, WhatsApp ở `presenter` tro
 | `app.js`, `style.css`, `index.html` | Giao diện trang pitch |
 | `promotions/` | Trang ưu đãi (`promos.js`, `promos-data.js`, `promos.css`, `promo-art.js`, `icons.js`, `edits*.js` chỉ nạp khi `?edit`) |
 | `scripts/lock.mjs` | Tạo `locked.js` |
+| `scripts/peek-code.mjs` | Đổi mã xem phần che mờ (slide 5, slide 9) |
 | `tests/` | Bộ test công khai |
 
 ## Đưa lên GitHub Pages

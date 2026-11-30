@@ -4,6 +4,7 @@
  * - Đối tượng MIB/IB: trong danh sách slide (nút menu) hoặc ?a=ib
  * - Trình bày: nút "Present", phím P, hoặc ?present
  * - Slide KM MIB/IB, Ví dụ, So sánh cần mã truy cập: nội dung thật nằm trong locked.js (mã hóa, xem lock.js và scripts/lock.mjs)
+ * - Rebate STD05 (slide Tài khoản) và KM đặc biệt MIB (slide KM) hiện mờ, có nút Liên hệ BDM; nhập mã xem (meta.peekCode, scripts/peek-code.mjs) để hiện
  * Logic tính toán nằm ở calc.js, dates.js, contact.js (có test trong tests/).
  */
 (function () {
@@ -22,6 +23,7 @@
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* trình duyệt chặn storage: bỏ qua */ } },
+    del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* bỏ qua */ } },
   };
   const qs = new URLSearchParams(location.search);
   const pick = (v, ok, dflt) => (ok.includes(v) ? v : dflt);
@@ -73,6 +75,8 @@
     how: { role: (qs.get("a") || store.get("mib-aud")) === "ib" ? "ib" : "mib", acc: "STD" },
     // Mã truy cập: chưa nhập đúng thì 3 slide (KM, Ví dụ, So sánh) chỉ hiện khung khóa
     unlocked: false, code: "", lockMsg: "",
+    // Mã xem phần che mờ (rebate STD05, KM đặc biệt MIB): nhớ bằng chính mã băm, đổi meta.peekCode thì mọi người phải nhập lại
+    peek: !!D.meta.peekCode && store.get("pp-peek") === D.meta.peekCode, peekCode: "", peekMsg: "",
     banner: true, first: true,
   };
 
@@ -196,8 +200,8 @@
   const pairs = () => {
     const [kr, kc] = state.metal === "fx" ? ["fx", "costFx"] : ["gold", "costGold"];
     const top = Math.max(...D.accounts.map((a) => a[kc]));
-    return D.accounts.map((a) => `<div class="pair"><span class="pair-name">${a.name}</span><div class="pair-bars">
-      <div class="hbar hbar--rebate" style="width:${(a[kr] / top) * 100}%"><span>${num(a[kr])}</span></div>
+    return D.accounts.map((a) => `<div class="pair${peekAcc(a) ? " is-peek" : ""}"><span class="pair-name">${a.name}</span><div class="pair-bars">
+      ${peekAcc(a) ? `<div class="hbar hbar--rebate hbar--peek" style="width:55%"><span>${peekVal()}</span></div>` : `<div class="hbar hbar--rebate" style="width:${(a[kr] / top) * 100}%"><span>${num(a[kr])}</span></div>`}
       <div class="hbar hbar--cost" style="width:${(a[kc] / top) * 100}%"><span>~${num(a[kc])}</span></div></div></div>`).join("");
   };
 
@@ -440,9 +444,31 @@
   };
   const promoTitle = (kind) => {
     const s = S.m2, key = TIER_KEY[kind], max = Math.max(...state.tiers[kind].map((t) => t[key]));
-    return fill(L(kind === "ib" ? s.titleIb : s.title), { v: usd(max) });
+    return fill(L(kind === "ib" ? s.titleIb : s.title), { v: peekM2(kind) ? usd(0).replace("0", "•••") : usd(max) });
+  };
+  // KM đặc biệt MIB khi còn che: biểu đồ giả (không có số thật trong HTML) làm mờ, khung liên hệ BDM đè lên trên
+  const PEEK_BARS = [12, 24, 40, 66, 100];
+  const peekPromo = () => {
+    const s = S.m2, u = D.ui.peek;
+    const groups = PEEK_BARS.map((h) => `<div class="gb"><div class="gb-bars"><div class="vbar vbar--blue" style="--h:${h}%"><span>0.000</span></div></div>
+      <div class="gb-x"><b>000k</b><small>000 ${L(s.lot)}</small></div></div>`).join("");
+    return `<p class="lead">${L(s.plain)} ${L(s.office)}</p>
+    <div class="peek peek--m2">
+      <div class="peek-veil" aria-hidden="true" inert>
+        <div class="promo">
+          <div class="promo-chart">
+            <p class="legend"><span><i class="sw sw--blue"></i>${L(s.legendMib)}</span></p>
+            <div class="gbars gbars--solo" style="grid-template-columns:repeat(${PEEK_BARS.length},1fr)">${groups}</div>
+          </div>
+          <aside class="card--navy big mesh">${ic("trophy", "big-ic")}<b class="big-num">00.000</b><span>${L(s.perMonth)}</span></aside>
+        </div>
+      </div>
+      ${peekGate("m2", L(u.m2), L(u.whatM2))}
+    </div>
+    ${state.aud === "mib" ? `<p class="warn">${ic("alert")}<span>${L(s.exclusive)}</span></p>` : ""}`;
   };
   const promoBody = (kind) => {
+    if (peekM2(kind)) return peekPromo();
     const s = S.m2, key = TIER_KEY[kind], rows = state.tiers[kind], top = Math.max(...rows.map((t) => t[key]));
     const show = D.meta.showInternal && kind === "mib" && rows.every((t) => Number.isFinite(t.ibCombined));
     const topAll = show ? Math.max(top, ...rows.map((t) => t.ibCombined)) : top;
@@ -640,10 +666,11 @@
 
   R["tai-khoan"] = () => {
     const s = S["tai-khoan"], c = s.cols, u = `<small>${L(s.unit)}</small>`;
-    const rows = D.accounts.map((a) => `<tr class="${a.q4 ? "is-q4" : ""}">
+    const rebate = (a, k) => (peekAcc(a) ? `<span class="peek-cell">${ic("lock", "peek-lk")}${peekVal()}</span>` : `<span><b>${num(a[k])}</b>${a[k + "Q4"] ? `<small>Q4: ${L(a[k + "Q4"])}</small>` : ""}</span>`);
+    const rows = D.accounts.map((a) => `<tr class="${[a.q4 && "is-q4", peekAcc(a) && "is-peek"].filter(Boolean).join(" ")}">
       <th scope="row">${a.name}${a.q4 ? '<span class="badge badge--lime badge--sm">Q4 ↑</span>' : ""}</th>
-      <td data-label="${esc(L(c.fx))}"><span><b>${num(a.fx)}</b>${a.fxQ4 ? `<small>Q4: ${L(a.fxQ4)}</small>` : ""}</span></td>
-      <td data-label="${esc(L(c.gold))}"><span><b>${num(a.gold)}</b>${a.goldQ4 ? `<small>Q4: ${L(a.goldQ4)}</small>` : ""}</span></td>
+      <td data-label="${esc(L(c.fx))}">${rebate(a, "fx")}</td>
+      <td data-label="${esc(L(c.gold))}">${rebate(a, "gold")}</td>
       <td class="cost" data-label="${esc(L(c.costFx))}"><span>~${num(a.costFx)}</span></td>
       <td class="cost" data-label="${esc(L(c.costGold))}"><span>~${num(a.costGold)}</span></td>
       <td data-label="${esc(L(c.fit))}"><span class="fit"><span class="fit-ic">${a.fit.map((f) => ic(f)).join("")}</span><span>${L(a.fitText)}</span></span></td>
@@ -654,6 +681,7 @@
           <thead><tr><th scope="col">${L(c.account)}</th><th scope="col">${L(c.fx)}${u}</th><th scope="col">${L(c.gold)}${u}</th><th scope="col">${L(c.costFx)}${u}</th><th scope="col">${L(c.costGold)}${u}</th><th scope="col">${L(c.fit)}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div>
+        ${peekAccGate()}
       </div>
       <div class="acc-side">
         <div class="callout"><p class="callout-h">${ic("headset")}${L(s.adviceTitle)}</p><p>${L(s.advice)}</p></div>
@@ -662,7 +690,7 @@
           <p class="legend"><span><i class="sw sw--blue"></i>${L(s.barRebate)}</span><span><i class="sw sw--muted"></i>${L(s.barCost)}</span></p>
           <div id="pairs">${pairs()}</div>
         </div>
-        ${fold(s.costFold, `<p class="insight">${L(s.insight)}</p><p class="fine">${L(s.footnote)}</p>`)}
+        ${fold(s.costFold, `<p class="insight">${L(peekOn("tai-khoan") && s.insightPeek ? s.insightPeek : s.insight)}</p><p class="fine">${L(s.footnote)}</p>`)}
       </div>
     </div>`, "sec--soft");
   };
@@ -767,8 +795,8 @@
   R.m2 = () => {
     const s = S.m2, kind = promoKind();
     const sw = state.aud === "mib" ? `<div class="promo-switch"><span class="addons-l">${L(s.switchLabel)}</span>${segBtns("promo", [["mib", L(s.promoMib)], ["ib", L(s.promoIb)]], kind, L(s.switchLabel))}</div>` : "";
-    const edit = `<div class="tier-bar"><button type="button" class="btn btn--ghost btn--sm" data-act="tiers-edit" aria-expanded="${state.tierEdit}">${ic("edit")}<span>${L(state.tierEdit ? s.editClose : s.edit)}</span></button>${isCustomTiers(kind) ? `<span class="badge badge--sm badge--custom">${L(s.custom)}</span>` : ""}</div>`;
-    return sec("m2", `${sw}<div id="promo-body">${promoBody(kind)}</div>${edit}${state.tierEdit ? tierEditor(kind) : ""}`, "sec--soft", promoTitle(kind));
+    const edit = peekM2(kind) ? "" : `<div class="tier-bar"><button type="button" class="btn btn--ghost btn--sm" data-act="tiers-edit" aria-expanded="${state.tierEdit}">${ic("edit")}<span>${L(state.tierEdit ? s.editClose : s.edit)}</span></button>${isCustomTiers(kind) ? `<span class="badge badge--sm badge--custom">${L(s.custom)}</span>` : ""}</div>`;
+    return sec("m2", `${sw}<div id="promo-body">${promoBody(kind)}</div>${edit}${state.tierEdit && !peekM2(kind) ? tierEditor(kind) : ""}`, "sec--soft", promoTitle(kind));
   };
 
   R.m3 = () => {
@@ -1047,9 +1075,63 @@
     state.tiers = loadTiers();
     state.h2h = h2hInit();
     state.unlocked = false; state.code = ""; state.lockMsg = ""; state.menu = false;
+    state.peek = false; state.peekCode = ""; state.peekMsg = ""; // khóa lại thì che luôn phần che mờ
+    store.del("pp-peek");
     render();
   }
   const setLockMsg = (t) => { state.lockMsg = t; document.querySelectorAll(".lock-msg").forEach((el) => (el.textContent = t)); };
+
+  // ---------- phần che mờ: rebate STD05 (slide Tài khoản) và KM đặc biệt MIB (slide KM) ----------
+  // Không phải mã hóa: khi còn che, HTML chỉ có số giả bị làm mờ; nhập đúng mã xem (so SHA-256 với meta.peekCode) thì hiện số thật.
+  // Người đã mở khóa bằng mã PP-… (chế độ khóa) thấy luôn, không cần mã xem.
+  const peekShown = () => state.peek || (state.unlocked && !window.PP_OPEN);
+  const peekAcc = (a) => !!a.peek && !peekShown();
+  const peekM2 = (kind) => kind === "mib" && !peekShown();
+  const peekOn = (id) => (id === "tai-khoan" ? D.accounts.some(peekAcc) : id === "m2" ? peekM2(promoKind()) : false);
+  const peekVal = () => `<b class="peek-val" aria-hidden="true">00</b><span class="sr-only">${L(D.ui.peek.hidden)}</span>`;
+  const peekGate = (where, text, what) => {
+    const u = D.ui.peek, msg = fill(L(u.msg), { name: P.name.split(" ")[0], what });
+    return `<div class="peek-gate peek-gate--${where}" role="group" aria-labelledby="peek-h-${where}">
+      <p class="peek-txt"><span class="peek-ic">${ic("lock")}</span><span><b id="peek-h-${where}">${L(u.title)}</b>${text}</span></p>
+      <div class="peek-act">
+        <a class="btn btn--lime btn--sm" href="https://wa.me/${P.whatsappLink}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic("whatsapp")}<span>${L(u.contact)}</span></a>
+        <a class="btn btn--ghost btn--sm peek-tg" href="https://t.me/${P.telegram}" target="_blank" rel="noopener">${ic("send")}<span>Telegram</span></a>
+        <form class="peek-form" data-form="peek" onsubmit="return false">
+          <label class="sr-only" for="peek-in-${where}">${L(u.codeLabel)}</label>
+          <input id="peek-in-${where}" type="text" data-peek="1" value="${esc(state.peekCode)}" placeholder="${esc(L(u.placeholder))}" autocomplete="off" spellcheck="false" maxlength="20">
+          <button type="submit" class="btn btn--blue btn--sm">${L(u.submit)}</button>
+        </form>
+      </div>
+      <p class="peek-msg" role="alert">${esc(state.peekMsg)}</p>
+    </div>`;
+  };
+  const peekAccGate = () => {
+    const names = D.accounts.filter(peekAcc).map((a) => a.name).join(", ");
+    return names ? peekGate("acc", fill(L(D.ui.peek.acc), { a: names }), fill(L(D.ui.peek.whatAcc), { a: names })) : "";
+  };
+  const setPeekMsg = (t) => { state.peekMsg = t; document.querySelectorAll(".peek-msg").forEach((el) => (el.textContent = t)); };
+  async function peekHash(code) {
+    const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(`pp-peek:${code}`));
+    return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  // Mã gõ có khoảng trắng hay chữ thường vẫn nhận (scripts/peek-code.mjs chuẩn hóa giống hệt)
+  async function tryPeek() {
+    const u = D.ui.peek, code = String(state.peekCode || "").replace(/\s+/g, "").toUpperCase();
+    if (!code) return setPeekMsg(L(u.wrong));
+    if (!(window.crypto && window.crypto.subtle)) return setPeekMsg(L(D.ui.lock.unsupported));
+    let ok = false;
+    try { ok = (await peekHash(code)) === D.meta.peekCode; } catch (e) { return setPeekMsg(L(D.ui.lock.unsupported)); }
+    if (!ok) return setPeekMsg(L(u.wrong));
+    state.peek = true; state.peekCode = ""; state.peekMsg = "";
+    store.set("pp-peek", D.meta.peekCode);
+    render();
+    toast(L(u.shown));
+  }
+  function hidePeek() {
+    state.peek = false; state.peekCode = ""; state.peekMsg = ""; state.menu = false;
+    store.del("pp-peek");
+    render();
+  }
   async function tryUnlock() {
     const u = D.ui.lock;
     setLockMsg(L(u.checking));
@@ -1085,7 +1167,7 @@
       </div>
       <nav id="menu-panel" class="menu-panel"${state.menu ? "" : " hidden"} data-menu="1" aria-label="${esc(L(D.ui.menu))}">
         <div class="menu-grid">${items}</div>
-        <div class="menu-foot"><span>${L(D.ui.audience)}</span>${segBtns("aud", [["mib", "MIB"], ["ib", "IB"]], state.aud, L(D.ui.audience))}${state.unlocked && !window.PP_OPEN ? `<button type="button" class="btn btn--ghost btn--sm" data-act="relock">${ic("lock")}<span>${L(D.ui.lock.relock)}</span></button>` : ""}</div>
+        <div class="menu-foot"><span>${L(D.ui.audience)}</span>${segBtns("aud", [["mib", "MIB"], ["ib", "IB"]], state.aud, L(D.ui.audience))}${state.unlocked && !window.PP_OPEN ? `<button type="button" class="btn btn--ghost btn--sm" data-act="relock">${ic("lock")}<span>${L(D.ui.lock.relock)}</span></button>` : state.peek ? `<button type="button" class="btn btn--ghost btn--sm" data-act="peek-hide">${ic("lock")}<span>${L(D.ui.peek.hideAgain)}</span></button>` : ""}</div>
       </nav>
     </div><div class="top-progress" aria-hidden="true"><i style="width:${Math.round(((ids.indexOf(cur) + 1) / ids.length) * 100)}%"></i></div></header>`;
   };
@@ -1239,7 +1321,7 @@
     if (el.hidden) return;
     const id = visible()[state.idx], part = D.parts[S[id].part];
     el.innerHTML = `<div class="notes-head"><b>${L(D.ui.notes)}</b><span>${L(part.label)} · ${L(D.ui.budget)} ${part.min} ${L(D.ui.minutes)}</span><span id="timer"></span></div>
-      <div class="notes-body">${L(S[id].notes)}</div><p class="notes-keys">${L(D.ui.keys)}</p>`;
+      <div class="notes-body">${L(S[id].notesPeek && peekOn(id) ? S[id].notesPeek : S[id].notes)}</div><p class="notes-keys">${L(D.ui.keys)}</p>`;
     tick();
   }
   function tick() {
@@ -1403,6 +1485,7 @@
         case "aud": setAud(v); break;
         case "present": togglePresent(); break;
         case "relock": relock(); break;
+        case "peek-hide": hidePeek(); break;
         case "prev": prev(); break;
         case "next": next(); break;
         case "banner": state.banner = false; $(".banner").remove(); break;
@@ -1495,6 +1578,9 @@
     if (d.code) {
       state.code = t.value;
       document.querySelectorAll("[data-code]").forEach((i) => { if (i !== t) i.value = state.code; });
+    } else if (d.peek) {
+      state.peekCode = t.value;
+      document.querySelectorAll("[data-peek]").forEach((i) => { if (i !== t) i.value = state.peekCode; });
     } else if (d.calc) {
       const k = d.calc;
       state.calc[k] = k === "account" ? t.value : Math.max(0, +t.value || 0);
@@ -1552,6 +1638,7 @@
   document.addEventListener("submit", (e) => {
     const form = e.target && e.target.dataset && e.target.dataset.form;
     if (form === "unlock") { e.preventDefault(); tryUnlock(); return; }
+    if (form === "peek") { e.preventDefault(); tryPeek(); return; }
     if (form !== "contact") return;
     e.preventDefault();
     sendContact();
@@ -1610,5 +1697,5 @@
   if (Lk && window.PP_LOCKED) Lk.restore().then((data) => { if (data) { applyLocked(data); render(); } }).catch(() => {});
 
   // Móc cho test (chỉ bật khi test đặt window.__MIB_TEST__ trước khi nạp app.js)
-  if (window.__MIB_TEST__) Object.assign(window.__MIB_TEST__, { state, html: (id) => R[id](), header, visible, unlock: applyLocked, relock, isLocked });
+  if (window.__MIB_TEST__) Object.assign(window.__MIB_TEST__, { state, html: (id) => R[id](), header, visible, unlock: applyLocked, relock, isLocked, peek: tryPeek, hidePeek, peekShown });
 })();

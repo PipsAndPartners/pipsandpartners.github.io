@@ -51,7 +51,7 @@ function dummy() {
   });
 }
 
-// opts: { search, hash, store, today, locked, bundle }
+// opts: { search, hash, store, today, locked, bundle, open, meta }
 //   bundle = gói mã hóa (window.PP_LOCKED) để thử PPLock.unlock/restore trong trang
 function boot(opts = {}) {
   const listeners = {};
@@ -91,6 +91,7 @@ function boot(opts = {}) {
   vm.createContext(ctx);
   for (const f of ["content.js", "calc.js", "dates.js", "contact.js", "qr.js", "promotions/promos-data.js", "lock.js"]) vm.runInContext(read(f), ctx, { filename: f });
   ctx.MIB.meta.today = opts.today || "2026-10-09"; // cố định "hôm nay" để kết quả không đổi theo ngày chạy test
+  if (opts.meta) Object.assign(ctx.MIB.meta, opts.meta); // vd { peekCode } để thử mã xem bằng mã riêng của test
   vm.runInContext(read("app.js"), ctx, { filename: "app.js" });
   if (!opts.locked && HAS_PRIVATE) ctx.__MIB_TEST__.unlock(loadLocked());
 
