@@ -41,6 +41,9 @@
       contactEmail: "precy.vuong@tmgm.com",
       // Quy tắc "gộp nhánh, lot +50%" bị đánh dấu Internal: chỉ bật khi TMGM đã cho phép chia sẻ với đối tác.
       showInternal: false,
+      // Mã xem phần che mờ (slide Tài khoản: rebate STD05; slide KM: KM đặc biệt MIB). Chỉ lưu SHA-256 của "pp-peek:" + mã.
+      // Đổi mã: node scripts/peek-code.mjs <mã mới> (mã gốc chỉ ghi ở private/peek-code.txt, không đẩy lên GitHub)
+      peekCode: "c092480fcc4549cf6915ecfe42572130aa15436cd36c151d2c076dfe54ad2577",
       // Trang ưu đãi đầy đủ (slide Ưu đãi khác dẫn sang đây)
       promotionsUrl: "promotions/",
     },
@@ -121,6 +124,35 @@
         relock: T("Khóa lại", "Lock again", "重新鎖定"),
         badge: T("Cần mã", "Code needed", "需存取碼"),
       },
+      // Phần che mờ (rebate STD05, KM đặc biệt MIB): vẫn thấy khung nhưng số bị làm mờ, có nút liên hệ BDM và ô nhập mã xem
+      peek: {
+        title: T("Chỉ chia sẻ riêng với đối tác", "Shared privately with partners", "僅向合作夥伴私下提供"),
+        m2: T(
+          "Bảng thưởng KM đặc biệt MIB chỉ chia sẻ riêng. Liên hệ BDM để nhận mã xem.",
+          "The MIB special promo tiers are shared privately. Contact your BDM for a viewing code.",
+          "MIB 專屬活動獎金級別僅私下提供。請聯繫 BDM 取得查看碼。"
+        ),
+        acc: T(
+          "Rebate tài khoản {a} chỉ chia sẻ riêng. Liên hệ BDM để nhận mã xem.",
+          "{a} rebates are shared privately. Contact your BDM for a viewing code.",
+          "{a} 帳戶返傭僅私下提供。請聯繫 BDM 取得查看碼。"
+        ),
+        whatM2: T("KM đặc biệt MIB", "the MIB special promo", "MIB 專屬活動"),
+        whatAcc: T("rebate tài khoản {a}", "the {a} rebates", "{a} 帳戶返傭"),
+        msg: T(
+          "Chào {name}, mình muốn xem {what} trên trang hợp tác MIB/IB của TMGM. Cho mình xin mã xem nhé.",
+          "Hi {name}, I'd like to see {what} on the TMGM MIB/IB partnership page. Could you send me the viewing code?",
+          "{name} 您好，我想查看 TMGM MIB/IB 合作頁面上的{what}，請提供查看碼。"
+        ),
+        contact: T("Liên hệ BDM", "Contact your BDM", "聯繫 BDM"),
+        codeLabel: T("Mã xem", "Viewing code", "查看碼"),
+        placeholder: T("Nhập mã", "Enter code", "輸入查看碼"),
+        submit: T("Xem", "View", "查看"),
+        wrong: T("Mã chưa đúng. Liên hệ BDM để nhận mã.", "That code isn't right. Contact your BDM for one.", "查看碼不正確。請聯繫 BDM 取得。"),
+        shown: T("Đã hiện phần chia sẻ riêng", "Private figures are now shown", "已顯示私下提供的內容"),
+        hideAgain: T("Ẩn lại", "Hide again", "重新隱藏"),
+        hidden: T("Đã ẩn", "Hidden", "已隱藏"),
+      },
       audience: T("Đối tượng", "Audience", "對象"),
       language: T("Ngôn ngữ", "Language", "語言"),
       expired: T(
@@ -185,7 +217,8 @@
       { name: "Classic", fx: 4, gold: 4, costFx: 9, costGold: 17, fit: ["chart"], fitText: T("Trader chủ động, nhạy chi phí", "Active, cost-sensitive traders", "活躍、重視成本的交易者") },
       { name: "Prime", fx: 7, gold: 10, costFx: 12, costGold: 24, fit: ["users"], fitText: T("Nhóm IB: MIB chia rebate cho Sub-IB", "IB groups: MIBs sharing rebates with Sub-IBs", "IB 團隊：MIB 與子代理分潤") },
       { name: "STD", fx: 10, gold: 20, costFx: 18, costGold: 33, fit: ["user"], fitText: T("Chỉ dành cho IB (khách trực tiếp)", "IBs only (direct clients)", "僅限 IB（直客）") },
-      { name: "STD05", fx: 15, gold: 23, costFx: 22, costGold: 36, fit: ["hourglass"], fitText: T("Giao dịch thưa, giữ lệnh dài", "Infrequent traders, long holds", "交易頻率低、長期持倉") },
+      // peek: rebate chỉ hiện sau khi nhập mã xem (meta.peekCode); chưa nhập thì che mờ, có nút liên hệ BDM
+      { name: "STD05", fx: 15, gold: 23, costFx: 22, costGold: 36, peek: true, fit: ["hourglass"], fitText: T("Giao dịch thưa, giữ lệnh dài", "Infrequent traders, long holds", "交易頻率低、長期持倉") },
     ],
 
     // TMGM 2026 Q4 ECN/EDGE IB Special Promotion (1/10–31/12/2026), nhóm RAW07/EDGE.
@@ -503,6 +536,12 @@
           "<b>Higher rebates mean higher client costs:</b> STD05 pays USD 15/lot on FX but the client pays about USD 22, 3× Edge. Q4 narrows the gap: Edge pays up to USD 5 of the client's USD 7 commission.",
           "<b>返傭越高，客戶成本越高：</b>STD05 外匯返傭 15 美元/手，但客戶成本約 22 美元，是 Edge 的 3 倍。Q4 縮小了差距：在客戶支付的 7 美元手續費中，Edge 最高可返 5 美元。"
         ),
+        // Bản dùng khi rebate STD05 còn che (chưa nhập mã xem): không nhắc số của STD05
+        insightPeek: T(
+          "<b>Rebate cao đi kèm chi phí cao cho khách:</b> STD trả 10 USD/lot FX nhưng khách tốn khoảng 18 USD, gấp hơn 2,5 lần Edge. Q4 thu hẹp khoảng cách: Edge trả tới 5 USD trên 7 USD phí của khách.",
+          "<b>Higher rebates mean higher client costs:</b> STD pays USD 10/lot on FX but the client pays about USD 18, over 2.5× Edge. Q4 narrows the gap: Edge pays up to USD 5 of the client's USD 7 commission.",
+          "<b>返傭越高，客戶成本越高：</b>STD 外匯返傭 10 美元/手，但客戶成本約 18 美元，超過 Edge 的 2.5 倍。Q4 縮小了差距：在客戶支付的 7 美元手續費中，Edge 最高可返 5 美元。"
+        ),
         adviceTitle: T("Định hướng của BD", "Your BD's recommendation", "BD 建議"),
         advice: T(
           "<b>Mix account:</b> phối hợp nhiều loại tài khoản trong hệ thống. Edge/Classic cho khách giao dịch nhiều để giữ chân lâu dài; Prime cho nhóm IB (MIB chia rebate cho Sub-IB); STD chỉ dành cho IB có khách trực tiếp.",
@@ -513,6 +552,11 @@
           "Rebate cao đi kèm chi phí cao cho khách: STD05 trả 15 USD/lot nhưng khách tốn ~22 USD, gấp 3 lần Edge.<br>Khuyên phối hợp nhiều loại tài khoản; Edge/Classic cho khách giao dịch nhiều. Slide sau: Edge đang được tăng rebate.",
           "Higher rebates mean higher client costs: STD05 pays USD 15/lot but the client pays ~USD 22, 3× Edge.<br>Recommend mixing account types; Edge/Classic for high-volume clients. Next slide: Edge rebates are boosted.",
           "返傭越高，客戶成本越高：STD05 返傭 15 美元/手，但客戶成本約 22 美元，是 Edge 的 3 倍。<br>建議搭配多種帳戶；交易頻繁的客戶用 Edge/Classic。下一頁：Edge 返傭加碼。"
+        ),
+        notesPeek: T(
+          "Rebate cao đi kèm chi phí cao cho khách: STD trả 10 USD/lot nhưng khách tốn ~18 USD, gấp hơn 2,5 lần Edge. Rebate STD05 đang che: nhập mã xem nếu muốn nói tới.<br>Khuyên phối hợp nhiều loại tài khoản; Edge/Classic cho khách giao dịch nhiều. Slide sau: Edge đang được tăng rebate.",
+          "Higher rebates mean higher client costs: STD pays USD 10/lot but the client pays ~USD 18, over 2.5× Edge. STD05 rebates are hidden: enter the viewing code to discuss them.<br>Recommend mixing account types; Edge/Classic for high-volume clients. Next slide: Edge rebates are boosted.",
+          "返傭越高，客戶成本越高：STD 返傭 10 美元/手，但客戶成本約 18 美元，超過 Edge 的 2.5 倍。STD05 返傭已隱藏：如需說明請輸入查看碼。<br>建議搭配多種帳戶；交易頻繁的客戶用 Edge/Classic。下一頁：Edge 返傭加碼。"
         ),
       },
 

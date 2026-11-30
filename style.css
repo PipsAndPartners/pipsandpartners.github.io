@@ -970,6 +970,31 @@ html { scroll-padding-top: 5.5rem; }
 @media (max-width: 640px) { .lock-card { padding: 1.5rem 1rem; } .lock-form .btn { width: 100%; justify-content: center; } }
 @media print { .lock-form, .lock-contact { display: none; } }
 
+/* ---------- phần che mờ (rebate STD05, KM đặc biệt MIB): số giả làm mờ + khung liên hệ BDM, nhập mã xem ---------- */
+.peek-val { filter: blur(5px); user-select: none; color: var(--blue); }
+.peek-cell { display: inline-flex; align-items: center; gap: .4rem; }
+.peek-cell .peek-val { font-size: 1.05rem; }
+.peek-lk { width: .95rem; height: .95rem; color: var(--muted); }
+.hbar--peek { filter: blur(3px); opacity: .55; }
+.peek { position: relative; }
+.peek-veil { filter: blur(9px); opacity: .45; pointer-events: none; user-select: none; }
+.peek-gate { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 1rem 1.1rem; display: grid; gap: .75rem; }
+.peek-gate--m2 { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(34rem, calc(100% - 2rem)); box-shadow: 0 18px 48px rgba(11, 31, 77, .14); }
+.peek-gate--acc { margin-top: .9rem; background: #F6F9FE; border-color: #CFE0FA; }
+.peek-txt { display: flex; gap: .75rem; align-items: flex-start; margin: 0; font-size: .92rem; color: var(--muted); }
+.peek-txt b { display: block; color: var(--navy); font-size: 1rem; margin-bottom: .1rem; }
+.peek-ic { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; background: #EEF4FD; color: var(--blue); }
+.peek-ic .ic { width: 1.15rem; height: 1.15rem; }
+.peek-act { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.peek-act a.btn { text-decoration: none; }
+.peek-form { display: flex; gap: .4rem; flex: 1 1 12rem; min-width: 0; margin: 0; }
+.peek-form input { flex: 1; min-width: 0; font: inherit; font-size: .95rem; color: var(--ink); padding: .4rem .8rem; border: 1.5px solid var(--line-2); border-radius: 999px; background: #fff; letter-spacing: .08em; }
+.peek-form input:focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px rgba(31, 95, 214, .2); }
+.peek-msg { margin: 0; color: #A12A1E; font-weight: 600; font-size: .85rem; }
+.peek-msg:empty { display: none; }
+@media (max-width: 480px) { .peek-gate--m2 { width: calc(100% - 1rem); padding: .9rem; } .peek-tg span { display: none; } }
+@media print { .peek-act, .peek-msg { display: none; } }
+
 /* Điện thoại: header gọn một hàng để nút Register luôn nằm trong màn hình (trước đây tràn ngang ở 375px) */
 @media (max-width: 480px) {
   .top-in { gap: .4rem; }
