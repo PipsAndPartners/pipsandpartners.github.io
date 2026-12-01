@@ -6,8 +6,8 @@ const Lock = require("../lock.js");
 const { boot, click, HAS_PRIVATE, loadPromos } = require("./helpers.js");
 
 const skipPrivate = !HAS_PRIVATE && "không có private/locked-source.json";
-const PUBLIC_ORDER = ["welcomeBack", "credit50", "getaway", "halloween", "jayChou", "gadget", "rocket", "winYourRide"];
-const ALL_ORDER = ["welcomeBack", "credit50", "premierLeague", "getaway", "halloween", "jayChou", "gadget", "carnival", "thaiConcert", "thaiIb", "rocket", "winYourRide"];
+const PUBLIC_ORDER = ["welcomeBack", "credit50", "getaway", "halloween", "jayChou", "gadget", "rocket", "winYourRide", "tradingComp13"];
+const ALL_ORDER = ["welcomeBack", "credit50", "premierLeague", "getaway", "halloween", "jayChou", "gadget", "carnival", "thaiConcert", "thaiIb", "rocket", "winYourRide", "tradingComp13"];
 const cards = (h) => [...h.matchAll(/<a class="xp-card[^"]*" href="([^"]*)" target="_blank" rel="noopener" data-xp="(\w+)"/g)].map((m) => ({ href: m[1], key: m[2] }));
 const keys = (h) => cards(h).map((c) => c.key);
 const locked = (opts = {}) => boot({ locked: true, ...opts });
@@ -46,26 +46,28 @@ test("mỗi thẻ có tên, tiêu đề lớn, đối tượng và nhãn hạn �
 test("bộ lọc: Tất cả / Ưu đãi nhỏ / Marketing / Đang hoàn tất, có số đếm", () => {
   const b = locked();
   let h = b.api.html("km-khac");
-  assert.match(h, /data-act="xp-filter" data-v="all" aria-pressed="true">All <small>8<\/small>/);
+  assert.match(h, /data-act="xp-filter" data-v="all" aria-pressed="true">All <small>9<\/small>/);
   assert.match(h, /data-v="small" aria-pressed="false">Small offers <small>5<\/small>/);
-  assert.match(h, /data-v="marketing" aria-pressed="false">Marketing <small>2<\/small>/);
+  assert.match(h, /data-v="marketing" aria-pressed="false">Marketing <small>3<\/small>/);
   assert.match(h, /data-v="followup" aria-pressed="false">Wrapping up <small>1<\/small>/);
   click(b, { act: "xp-filter", v: "small" });
   assert.deepEqual(keys(b.api.html("km-khac")), ["welcomeBack", "credit50", "halloween", "gadget", "rocket"]);
   click(b, { act: "xp-filter", v: "marketing" });
-  assert.deepEqual(keys(b.api.html("km-khac")), ["jayChou", "winYourRide"]);
+  assert.deepEqual(keys(b.api.html("km-khac")), ["jayChou", "winYourRide", "tradingComp13"]);
   click(b, { act: "xp-filter", v: "followup" });
   assert.deepEqual(keys(b.api.html("km-khac")), ["getaway"]);
   click(b, { act: "xp-filter", v: "all" });
-  assert.equal(keys(b.api.html("km-khac")).length, 8);
+  assert.equal(keys(b.api.html("km-khac")).length, 9);
 });
 
 test("mục hết hạn tự ẩn; hết sạch thì báo trống", () => {
-  assert.deepEqual(keys(locked({ today: "2026-11-06" }).api.html("km-khac")), ["credit50", "getaway", "jayChou", "gadget", "rocket", "winYourRide"]);
-  assert.deepEqual(keys(locked({ today: "2026-11-21" }).api.html("km-khac")), ["credit50", "jayChou", "gadget", "rocket"]);
-  const jan = locked({ today: "2027-01-01" }).api.html("km-khac");
-  assert.deepEqual(keys(jan), []);
-  assert.match(jan, /No promotions left in this group\./);
+  assert.deepEqual(keys(locked({ today: "2026-11-06" }).api.html("km-khac")), ["credit50", "getaway", "jayChou", "gadget", "rocket", "winYourRide", "tradingComp13"]);
+  assert.deepEqual(keys(locked({ today: "2026-11-21" }).api.html("km-khac")), ["credit50", "jayChou", "gadget", "rocket", "tradingComp13"]);
+  // Cuộc thi giao dịch lần 13 chạy tới 31/01/2027 (đóng đăng ký 17/01)
+  assert.deepEqual(keys(locked({ today: "2027-01-01" }).api.html("km-khac")), ["tradingComp13"]);
+  const feb = locked({ today: "2027-02-01" }).api.html("km-khac");
+  assert.deepEqual(keys(feb), []);
+  assert.match(feb, /No promotions left in this group\./);
 });
 
 test("chưa có mã: có dòng nhắc còn ưu đãi chỉ chia sẻ riêng (khi trang có gói mã hóa); không có gói thì không nhắc", async () => {
@@ -88,19 +90,19 @@ test("đã có mã: thêm 4 ưu đãi chỉ chia sẻ riêng vào đúng vị tr
 test("đã có mã: lọc Marketing có cả vé; mục riêng hết hạn thì ẩn (Thai concert sau 25/10)", { skip: skipPrivate }, () => {
   const b = open();
   click(b, { act: "xp-filter", v: "marketing" });
-  assert.deepEqual(keys(b.api.html("km-khac")), ["premierLeague", "jayChou", "carnival", "thaiConcert", "thaiIb", "winYourRide"]);
+  assert.deepEqual(keys(b.api.html("km-khac")), ["premierLeague", "jayChou", "carnival", "thaiConcert", "thaiIb", "winYourRide", "tradingComp13"]);
   const later = open({ today: "2026-10-26" });
   assert.ok(!keys(later.api.html("km-khac")).some((k) => ["thaiConcert", "thaiIb"].includes(k)));
   assert.ok(keys(later.api.html("km-khac")).includes("carnival"));
 });
 
-test("slide 03: ô 'ưu đãi khác' đếm 5/2 khi chưa có mã (không có ô riêng); 5/2/4 khi đã có mã; bấm ô thì đặt bộ lọc", { skip: skipPrivate }, () => {
+test("slide 03: ô 'ưu đãi khác' đếm 5/3 khi chưa có mã (không có ô riêng); 5/3/4 khi đã có mã; bấm ô thì đặt bộ lọc", { skip: skipPrivate }, () => {
   const counts = (h) => [...h.matchAll(/data-act="xp-jump" data-v="(\w+)"[\s\S]*?<em>(\d+)<\/em>/g)].map((m) => [m[1], +m[2]]);
   const l = locked();
-  assert.deepEqual(counts(l.api.html("nam-dong")), [["small", 5], ["marketing", 2]]);
+  assert.deepEqual(counts(l.api.html("nam-dong")), [["small", 5], ["marketing", 3]]);
   assert.doesNotMatch(l.api.html("nam-dong"), /otherp-card--private/);
   const u = open();
-  assert.deepEqual(counts(u.api.html("nam-dong")), [["small", 5], ["marketing", 2], ["private", 4]]);
+  assert.deepEqual(counts(u.api.html("nam-dong")), [["small", 5], ["marketing", 3], ["private", 4]]);
   assert.match(u.api.html("nam-dong"), /otherp-card--private/);
   click(u, { act: "xp-jump", v: "private" });
   assert.deepEqual(plain(u.api.state.extra), { filter: "marketing" });
@@ -119,6 +121,6 @@ test("slide 13 không còn giữ dữ liệu ưu đãi riêng: content.js không
   const b = locked();
   assert.equal(b.ctx.MIB.extraPromos, undefined);
   const P = loadPromos();
-  assert.equal(P.extraPromos.length, 10);
+  assert.equal(P.extraPromos.length, 11);
   assert.equal(P.extraPromos.filter((p) => p.share === "private").length, 0, "ưu đãi chỉ chia sẻ riêng không nằm trong file công khai");
 });

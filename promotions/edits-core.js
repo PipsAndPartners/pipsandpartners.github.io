@@ -11,7 +11,7 @@
   const FIXED = ["cover", "contact"];
   const OPTIONAL = ["note", "url", "regUntil", "image", "order", "value", "pics", "hidden"]; // trường tùy chọn của một ưu đãi (xóa được)
   const COVER_KEYS = ["coverKicker", "coverTitle", "coverSub", "indexTitle", "indexHint", "contactTitle", "contactSub"];
-  const ART_KEYS = ["gifts", "pumpkin", "credit", "gadget", "rocket", "welcome", "scooter", "concert", "tickets", "travel", "football"];
+  const ART_KEYS = ["gifts", "pumpkin", "credit", "gadget", "rocket", "welcome", "scooter", "concert", "tickets", "travel", "football", "trophy"];
   const ICONS = ["coins", "gift", "zap", "user", "user-plus", "users", "trophy", "calendar", "image", "file", "chart", "link", "building", "monitor"];
   const GROUPS = ["small", "marketing", "followup"];
   const SHARES = ["public", "private"];

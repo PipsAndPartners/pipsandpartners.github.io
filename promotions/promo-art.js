@@ -107,6 +107,18 @@
       <rect x="104" y="100" width="20" height="16" rx="3" fill="${p.accent}"/>
       <circle cx="82" cy="160" r="6" fill="${p.dark}"/><circle cx="146" cy="160" r="6" fill="${p.dark}"/>`,
 
+    // Cuộc thi giao dịch: cúp trên bục 3 bậc + đường giá đi lên
+    trophy: (p) => `${dots(p, [[28, 32, 4], [214, 28, 3], [26, 150, 3]])}
+      <path d="M158 96l16-14 12 6 26-28" stroke="${p.soft}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="60" y="132" width="40" height="34" rx="3" fill="${p.soft}"/>
+      <rect x="100" y="116" width="40" height="50" rx="3" fill="${p.main}"/>
+      <rect x="140" y="142" width="40" height="24" rx="3" fill="${p.soft}"/>
+      <text x="120" y="148" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="inherit">1</text>
+      <path d="M100 58h40v16a20 20 0 0 1-40 0z" fill="${p.accent}"/>
+      <path d="M100 62h-9a10 10 0 0 0 10 16M140 62h9a10 10 0 0 1-10 16" stroke="${p.accent}" stroke-width="5" fill="none"/>
+      <rect x="115" y="92" width="10" height="14" fill="${p.accent}"/><rect x="104" y="106" width="32" height="10" rx="3" fill="${p.dark}"/>
+      ${spark(p, 80, 44)}${spark(p, 164, 40, .8)}`,
+
     // Premier League: sân bóng + quả bóng + vé (không logo giải)
     football: (p) => `${dots(p, [[24, 28, 3], [220, 30, 4]])}
       <rect x="20" y="70" width="200" height="96" rx="8" fill="${p.main}"/>

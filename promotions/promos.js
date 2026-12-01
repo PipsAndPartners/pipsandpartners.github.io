@@ -74,6 +74,9 @@
 
   // ---------- phần riêng theo từng ưu đãi ----------
   const variant = (p) => {
+    // Bảng giải theo nhóm (cuộc thi giao dịch): ô số → USD, ô chữ → T()
+    if (p.prizes) return `<div class="pp-tix pp-prizes"><p class="pp-h"${ED(pu(p), "prizes.title")}>${L(p.prizes.title)}</p><table class="tbl tbl--xp"><thead><tr>${p.prizes.cols.map((c) => `<th scope="col">${L(c)}</th>`).join("")}</tr></thead>
+      <tbody>${p.prizes.rows.map((r, i) => `<tr>${r.map((v, j) => `<td${ED(pu(p), `prizes.rows.${i}.${j}`)}>${typeof v === "number" ? usd(v) : esc(L(v))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
     if (p.quests) return `<div class="pp-quests"><p class="pp-h">${L(S.questsTitle)}</p><div class="pp-quests-row">${p.quests.map((q, i) =>
       `<div class="pp-quest"><b${ED(pu(p), `quests.${i}.pct`)}>${q.pct}%</b><span${ED(pu(p), `quests.${i}.label`)}>${L(q.label)}</span><small${ED(pu(p), `quests.${i}.cap`)}>${fill(L(S.questCap), { v: usd(q.cap) })}</small></div>`).join("")}</div></div>`;
     if (p.example) {
