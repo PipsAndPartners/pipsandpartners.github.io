@@ -289,6 +289,73 @@
         note: T("Không đi qua IB link của đối tác.", "Doesn't go through a partner's IB link.", "不經合作夥伴 IB 連結。"),
       },
       {
+        // Nguồn: PDF "TMGM 2026 13th Trading Competition-ENG" (đối chiếu 01/12/2026). Chưa có link trang cuộc thi nên không có url/QR.
+        key: "tradingComp13", order: 13, group: "marketing", share: "public", icon: "trophy", from: "2026-11-02", until: "2027-01-31", regUntil: "2027-01-17",
+        art: "trophy",
+        headline: T("Tổng giải 380.000 USD", "USD 380,000 prize pool", "總獎金 380,000 美元"),
+        sub: T(
+          "Cuộc thi giao dịch 02/11/2026 – 31/01/2027: hạng 1 nhóm Elite nhận 85.000 USD, các nhóm Standard 10.000 USD, thêm giải tuần và giải tháng",
+          "Trading competition, 2 Nov 2026 – 31 Jan 2027: USD 85,000 for 1st in the Elite tier, USD 10,000 in each Standard group, plus weekly and monthly awards",
+          "交易大賽 2026/11/2 – 2027/1/31：Elite 組冠軍 85,000 美元，Standard 各組冠軍 10,000 美元，另有週獎與月獎"
+        ),
+        steps: [
+          T("Đăng ký trên trang cuộc thi, Portal hoặc app TMGM trước 17/01/2027", "Register on the competition site, the Portal or the TMGM app by 17 Jan 2027", "於 2027/1/17 前經大賽官網、Portal 或 TMGM App 報名"),
+          T("Chọn nhóm theo số nạp: Master (đội Đỏ, Xanh hoặc Đen), Crypto, Chỉ số, hoặc Elite Ares từ 20.000 USD", "Pick a group by deposit: Master (Red, Blue or Black team), Crypto, Indices, or Elite Ares from USD 20,000", "依入金選組：Master（紅、藍或黑隊）、Crypto、Indices，或入金 20,000 美元以上的 Elite Ares"),
+          T("Nạp và giao dịch đủ lot, ít nhất 10 ngày giao dịch trước 31/01/2027", "Deposit and trade the required lots over at least 10 trading days by 31 Jan 2027", "於 2027/1/31 前入金並交易足夠手數，至少 10 個交易日"),
+        ],
+        // Bảng giải theo nhóm: ô số hiện dạng USD, ô chữ là T(); 215.000 + 78.000 + 26.000 + 26.000 + 35.000 = 380.000
+        prizes: {
+          title: T("Giải thưởng theo nhóm", "Prizes by group", "各組獎金"),
+          cols: [T("Nhóm", "Group", "組別"), T("Số nạp", "Deposit", "入金"), T("Tổng giải", "Prize pool", "獎金池"), T("Hạng 1", "1st place", "冠軍")],
+          rows: [
+            [T("Elite · Ares", "Elite · Ares", "Elite · Ares"), T("≥ 20.000 USD", "USD 20,000+", "20,000 美元以上"), 215000, 85000],
+            [T("Master · đội Đỏ/Xanh/Đen", "Master · Red/Blue/Black teams", "Master · 紅/藍/黑隊"), T("500–19.999 USD (ĐNÁ từ 300)", "USD 500–19,999 (SEA from 300)", "500–19,999 美元（東南亞 300 起）"), 78000, T("10.000 USD mỗi đội", "USD 10,000 per team", "每隊 10,000 美元")],
+            [T("Crypto", "Crypto", "Crypto"), T("500–19.999 USD (ĐNÁ từ 300)", "USD 500–19,999 (SEA from 300)", "500–19,999 美元（東南亞 300 起）"), 26000, 10000],
+            [T("Chỉ số (Indices)", "Indices", "Indices"), T("500–19.999 USD (ĐNÁ từ 300)", "USD 500–19,999 (SEA from 300)", "500–19,999 美元（東南亞 300 起）"), 26000, 10000],
+            [T("Giải tuần + giải tháng", "Weekly + monthly awards", "週獎 + 月獎"), T("Mọi nhóm", "All groups", "所有組別"), 35000, T("500 USD/tuần · 1.500 USD/tháng", "USD 500/week · USD 1,500/month", "每週 500 美元 · 每月 1,500 美元")],
+          ],
+        },
+        name: T("Cuộc thi giao dịch TMGM lần 13", "TMGM 13th Trading Competition", "TMGM 第 13 屆交易大賽"),
+        value: T(
+          "Tổng giải 380.000 USD: hạng 1 tới 85.000 USD (Elite) và 10.000 USD (Standard), giải tuần 500 USD, giải tháng 1.500 USD",
+          "USD 380,000 prize pool: up to USD 85,000 for 1st (Elite) and USD 10,000 (Standard), USD 500 weekly and USD 1,500 monthly awards",
+          "總獎金 380,000 美元：冠軍最高 85,000 美元（Elite）與 10,000 美元（Standard），週獎 500 美元、月獎 1,500 美元"
+        ),
+        seg: T("Khách mới và cũ", "New and existing", "新舊客戶"),
+        rules: [
+          T(
+            "Standard: nạp 500–19.999 USD (Đông Nam Á từ 300 USD), giao dịch 1 lot chuẩn mỗi 500 USD nạp (Đông Nam Á 0,6 lot mỗi 300 USD); Elite Ares: nạp từ 20.000 USD, 1,5 lot mỗi 1.000 USD",
+            "Standard: deposit USD 500–19,999 (SEA from USD 300) and trade 1 standard lot per USD 500 deposited (SEA 0.6 lot per USD 300); Elite Ares: deposit USD 20,000+, 1.5 lots per USD 1,000",
+            "Standard：入金 500–19,999 美元（東南亞 300 美元起），每入金 500 美元須交易 1 標準手（東南亞每 300 美元 0.6 手）；Elite Ares：入金 20,000 美元以上，每 1,000 美元 1.5 手"
+          ),
+          T(
+            "Cần ít nhất 10 ngày giao dịch (giữ lệnh hoặc có giao dịch); thiếu lot hoặc ngày thì không được xếp hạng. Xếp hạng theo tỷ suất lợi nhuận của từng tài khoản",
+            "At least 10 trading days (holding positions or trading); missing the lots or days means no ranking. Ranking is by each account's rate of return",
+            "至少 10 個交易日（持倉或有交易）；手數或天數不足者不列入排名。排名依各帳戶收益率"
+          ),
+          T(
+            "Lot: FX, vàng tính 1:1; CFD, dầu, crypto tính 1/10; cổ phiếu không tính. Nhóm Crypto, Chỉ số: ít nhất 50% khối lượng từ sản phẩm của nhóm",
+            "Lots: FX and gold 1:1; CFDs, oil and crypto 1/10; shares excluded. Crypto and Indices groups: at least 50% of volume from the group's products",
+            "手數：外匯、黃金 1:1；差價合約、原油、加密貨幣 1/10；股票不計。Crypto 與 Indices 組：至少 50% 交易量須來自該組產品"
+          ),
+          T(
+            "Giải tuần: lợi nhuận và khối lượng cao nhất mỗi tuần, 500 USD mỗi giải (nạp trong tuần ≥ 500 USD, Đông Nam Á ≥ 300 USD). Giải tháng: khối lượng cao nhất của vàng (T11), crypto (T12), cặp tiền (T1), 1.500 USD",
+            "Weekly awards: highest return and highest volume each week, USD 500 each (weekly deposit ≥ USD 500, SEA ≥ USD 300). Monthly awards: highest volume in gold (Nov), crypto (Dec), currency pairs (Jan), USD 1,500",
+            "週獎：每週最高收益率與最高交易量，每獎 500 美元（當週入金 ≥ 500 美元，東南亞 ≥ 300 美元）。月獎：黃金（11 月）、加密貨幣（12 月）、貨幣對（1 月）最高交易量，1,500 美元"
+          ),
+          T(
+            "Không áp dụng tài khoản Cents và khách tại Úc, Anh. Đông Nam Á: Thái Lan, Malaysia, Việt Nam, Philippines, Indonesia, Lào, Campuchia",
+            "Not open to Cents accounts or clients in Australia and the UK. SEA: Thailand, Malaysia, Vietnam, Philippines, Indonesia, Laos, Cambodia",
+            "Cents 帳戶及澳洲、英國客戶不適用。東南亞：泰國、馬來西亞、越南、菲律賓、印尼、寮國、柬埔寨"
+          ),
+        ],
+        note: T(
+          "Hedging quá 50% khối lượng hoặc gian lận thì bị hủy kết quả; đổi nhóm hay đội thì dữ liệu tính lại từ đầu. Kết quả công bố trong 15 ngày làm việc sau 31/01/2027, trả thưởng trong 30 ngày làm việc.",
+          "Hedging above 50% of volume or any cheating voids the results; changing group or team resets the data. Winners are announced within 15 business days of 31 Jan 2027 and paid within 30 business days.",
+          "對沖超過交易量 50% 或作弊者成績作廢；更換組別或隊伍後數據將重置。賽後 15 個工作日內公布得獎名單，30 個工作日內發放獎金。"
+        ),
+      },
+      {
         key: "getaway", order: 4, group: "followup", share: "public", icon: "calendar", from: "2026-09-08", until: "2026-11-08", regUntil: "2026-10-08",
         // Máy tính IB ở slide Ví dụ của trang pitch: cách tính ưu đãi này khi bật như add-on (xem calc.promoAddon)
         calc: { type: "cashback", kind: "client", pct: 100, cap: 10, minFtd: 1 },

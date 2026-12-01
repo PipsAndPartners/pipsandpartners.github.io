@@ -15,7 +15,7 @@ const page = (opts = {}) => boot({ files: PLAIN, unlock: false, ...opts });
 const keys = (b) => Array.from(b.api.slides(), (s) => s.key);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(fn, ms = 4000) { const t = Date.now(); while (!fn()) { if (Date.now() - t > ms) throw new Error("hết giờ chờ"); await sleep(5); } }
-const PUBLIC_SLIDES = ["cover", "list", "welcomeBack", "credit50", "getaway", "halloween", "jayChou", "gadget", "rocket", "winYourRide", "contact"];
+const PUBLIC_SLIDES = ["cover", "list", "welcomeBack", "credit50", "getaway", "halloween", "jayChou", "gadget", "rocket", "winYourRide", "tradingComp13", "contact"];
 
 let sealed;
 async function bundle() {
@@ -36,16 +36,16 @@ test("index.html: dùng style chung của site, nạp locked.js + lock.js, chỉ
   assert.match(h, /\/\[\?&\]edit\(=\|&\|\$\)\/\.test\(location\.search\)/);
 });
 
-test("dữ liệu công khai: 10 ưu đãi, không có ưu đãi chỉ chia sẻ riêng, biến toàn cục là window.PROMOS (không đè window.MIB của trang pitch)", () => {
+test("dữ liệu công khai: 11 ưu đãi, không có ưu đãi chỉ chia sẻ riêng, biến toàn cục là window.PROMOS (không đè window.MIB của trang pitch)", () => {
   const D = loadData({ unlock: false });
-  assert.equal(D.extraPromos.length, 10);
+  assert.equal(D.extraPromos.length, 11);
   assert.equal(D.extraPromos.filter((p) => p.share === "private").length, 0);
   assert.deepEqual(Object.keys(D).sort(), ["contact", "extraPromos", "promoPage", "sections"]);
   assert.doesNotMatch(read("promos-data.js"), /window\.MIB\b/);
   for (const f of ["promos.js", "edits.js", "edits-core.js"]) assert.doesNotMatch(read(f), /window\.MIB\b/, f);
 });
 
-test("mặc định (chưa mã): bìa, danh sách, 8 ưu đãi công khai theo `order`, liên hệ; không có nút sửa/xóa/thêm slide", () => {
+test("mặc định (chưa mã): bìa, danh sách, 9 ưu đãi công khai theo `order`, liên hệ; không có nút sửa/xóa/thêm slide", () => {
   const b = page();
   assert.deepEqual(keys(b), PUBLIC_SLIDES);
   const h = b.html();
@@ -102,7 +102,7 @@ test("nhập đúng mã: thêm 4 ưu đãi riêng đúng vị trí; nhớ khóa;
   input(b, { code: "1" }, code);
   b.fire("submit", { target: { dataset: { form: "unlock" } } });
   await until(() => b.api.state.unlocked);
-  assert.deepEqual(keys(b), ["cover", "list", "welcomeBack", "credit50", "premierLeague", "getaway", "halloween", "jayChou", "gadget", "carnival", "thaiConcert", "thaiIb", "rocket", "winYourRide", "contact"]);
+  assert.deepEqual(keys(b), ["cover", "list", "welcomeBack", "credit50", "premierLeague", "getaway", "halloween", "jayChou", "gadget", "carnival", "thaiConcert", "thaiIb", "rocket", "winYourRide", "tradingComp13", "contact"]);
   assert.match(b.html(), /pp-code pp-code--on/);
   assert.ok(b.store[Lock.STORE_KEY]);
 
@@ -134,4 +134,22 @@ test("edits.js chỉ lưu trên máy: không có mã gọi mạng hay chữ Netl
     assert.doesNotMatch(s, /netlify|fetch\(|\/api\/data|XMLHttpRequest/i, f);
   }
   assert.ok(!fs.existsSync(path.join(__dirname, "..", "promotions", "img", "premier-tickets.png")));
+});
+
+test("Cuộc thi giao dịch TMGM lần 13: ngày theo PDF, xếp cuối (order 13), bảng giải cộng đủ 380.000 USD, có hình cúp, slide hiện bảng giải và chưa có link", () => {
+  const p = loadData({ unlock: false }).extraPromos.find((x) => x.key === "tradingComp13");
+  assert.ok(p);
+  assert.equal([p.from, p.regUntil, p.until].join(" "), "2026-11-02 2027-01-17 2027-01-31");
+  assert.equal(`${p.group}/${p.share}/${p.order}/${p.art}/${p.icon}`, "marketing/public/13/trophy/trophy");
+  assert.equal(p.prizes.rows.reduce((s, r) => s + r[2], 0), 380000);
+  assert.equal(p.url, undefined, "PDF không có link trang cuộc thi");
+  assert.ok(require("../promotions/promo-art.js").keys.includes("trophy"));
+  const b = page({ hash: "#tradingComp13" });
+  assert.equal(b.api.slides()[b.api.state.i].key, "tradingComp13");
+  const h = b.html(), s = h.slice(h.indexOf('id="tradingComp13"'), h.indexOf("</section>", h.indexOf('id="tradingComp13"')));
+  assert.match(s, /<h2 class="pp-head">USD 380,000 prize pool<\/h2>/);
+  assert.match(s, /class="pp-tix pp-prizes"><p class="pp-h">Prizes by group<\/p>/);
+  for (const v of ["USD 215,000", "USD 85,000", "USD 78,000", "USD 10,000 per team", "USD 35,000"]) assert.ok(s.includes(`<td>${v}</td>`), v);
+  assert.doesNotMatch(s, /pp-open|class="pp-qr"/);
+  for (const lang of ["vi", "zh"]) assert.match(page({ search: `?lang=${lang}`, hash: "#tradingComp13" }).html(), lang === "vi" ? /Tổng giải 380\.000 USD/ : /總獎金 380,000 美元/);
 });

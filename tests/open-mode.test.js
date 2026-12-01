@@ -25,9 +25,9 @@ test("trang pitch ở chế độ mở: slide KM, Ví dụ, So sánh có nội d
   assert.ok(b.ctx.MIB.mibTiers.length >= 5);
 });
 
-test("chế độ mở: slide Ưu đãi khác có đủ 12 ưu đãi (cả chỉ chia sẻ riêng), không nhắc nhập mã", { skip }, () => {
+test("chế độ mở: slide Ưu đãi khác có đủ 13 ưu đãi (cả chỉ chia sẻ riêng), không nhắc nhập mã", { skip }, () => {
   const h = boot({ locked: true, open: true }).api.html("km-khac");
-  assert.equal((h.match(/data-xp="/g) || []).length, 12);
+  assert.equal((h.match(/data-xp="/g) || []).length, 13);
   assert.equal((h.match(/xp-card--private/g) || []).length, 4);
   assert.doesNotMatch(h, /xp-private-hint/);
 });
@@ -43,9 +43,9 @@ test("chế độ mở: slide Ví dụ chỉ còn mô hình MIB (đã bỏ công
   }
 });
 
-test("trang ưu đãi ở chế độ mở: 12 ưu đãi ngay, link #thaiConcert đi thẳng tới slide, không ô nhập mã", { skip }, () => {
+test("trang ưu đãi ở chế độ mở: 13 ưu đãi ngay, link #thaiConcert đi thẳng tới slide, không ô nhập mã", { skip }, () => {
   const b = P.boot({ files: ["promos-data.js", "../dates.js", "../qr.js", "promo-art.js", "../lock.js"], unlock: false, open: true, hash: "#thaiConcert" });
-  assert.equal(b.api.slides().length, 15);
+  assert.equal(b.api.slides().length, 16);
   assert.equal(b.api.slides()[b.api.state.i].key, "thaiConcert");
   assert.doesNotMatch(b.html(), /data-form="unlock"|pp-code/);
 });
