@@ -867,7 +867,7 @@
       </form>
     </div>`;
     // Nút lớn "More Detail": trang so sánh chi tiết với từng sàn (so-sanh/, đọc số từ locked.js)
-    const more = `<div class="more-detail"><a class="btn btn--lime btn--lg" href="so-sanh/#vs=overview&amp;lang=${state.lang}" target="_blank" rel="noopener" data-more="1">${L(D.ui.moreDetail)} ${ic("ext")}</a></div>`;
+    const more = `<div class="more-detail"><a class="btn btn--lime btn--lg" href="so-sanh/#lang=${state.lang}" target="_blank" rel="noopener" data-more="1">${L(D.ui.moreDetail)} ${ic("ext")}</a></div>`;
     return sec("so-sanh", `${more}${body}${illus}`, "sec--soft");
   };
 

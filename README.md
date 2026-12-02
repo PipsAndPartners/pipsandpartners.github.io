@@ -89,7 +89,7 @@ Danh sách 29 quốc gia và vùng lãnh thổ TMGM chưa nhận khách, chia th
 
 ## Slide 12 → trang So sánh chi tiết (`/so-sanh/`)
 
-- Nút lớn **More Detail** ở slide So sánh mở `so-sanh/#vs=overview&lang=<ngôn ngữ>` trong tab mới. Trang có nút quay về slide So sánh.
+- Nút lớn **More Detail** ở slide So sánh mở `so-sanh/#lang=<ngôn ngữ>` trong tab mới, vào thẳng tab mặc định `data.bidding.defaultTab` trong phần khóa (link có `#vs=overview` thì mở Tổng quan). Trang có nút quay về slide So sánh.
 - Trang so TMGM với từng sàn, mỗi sàn một tab (EN / VI / 中文): KM, Trading Competition, rebate theo loại tài khoản, thu nhập, đi đường dài, khách. Khối nào TMGM không hơn thì ẩn.
 - Số các sàn đối thủ và bậc KM MIB/IB nằm trong phần khóa: `private/locked-source.json` → `data.bidding.brokers` (cùng `data.mibTiers`, `data.ibTiers`). Sửa xong chạy `node scripts/lock.mjs --open` (đang ở chế độ mở; bỏ `--open` để khóa lại). Chế độ khóa: trang dùng khóa trang chính đã nhớ (`pp-key`); chưa có thì hiện thẻ "Trang này cần mã truy cập".
 - Số KM MIB và rebate STD05 bị che như slide 5 và 9: thanh của TMGM vẫn dài nhất, số hiện mờ. Nhập mã xem (cùng mã, nhớ ở `pp-peek`) thì hiện số.

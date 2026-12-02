@@ -95,6 +95,13 @@ test("no text proposes a call or a meeting", () => {
   assert.deepEqual(all.filter((s) => call.test(s)), []);
 });
 
+test("the deck's More Detail button opens the default tab (from locked data, a known broker)", needs, () => {
+  assert.equal(LD.bidding.defaultTab, "exness");
+  assert.ok(D.brokers.some((b) => b.id === LD.bidding.defaultTab));
+  const deck = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.match(deck, /href="so-sanh\/#lang=\$\{state\.lang\}"/);
+});
+
 test("brokers: unique ids, tab order, standard rebate known", needs, () => {
   assert.deepEqual(D.brokers.map((b) => b.id), ["exness", "xm", "hfm", "vantage", "avatrade", "axi", "puprime", "vt"]);
   for (const b of D.brokers) {
