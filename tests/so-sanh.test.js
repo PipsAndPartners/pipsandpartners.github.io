@@ -83,13 +83,41 @@ test("section nav labels and block keys exist (v4)", () => {
   assert.ok(toc.length >= 10, "toc labels found: " + toc.length);
   assert.deepEqual(toc.filter((k) => !(k in D.ui)), []);
   // every block has a key; the keys shared by overview and broker tabs are the ones kept when you switch tab
-  const keys = [...src.matchAll(/\{ id: "[ob]\d", key: "(\w+)"/g)].map((m) => m[1]);
+  const keys = [...src.matchAll(/\{ id: "[ob]\d",(?: tone: "\w+",)? key: "(\w+)"/g)].map((m) => m[1]);
   assert.equal(keys.length, 15);
   for (const k of ["promo", "contest", "reb", "income"]) assert.equal(keys.filter((x) => x === k).length, 2, k);
 });
 
+test("v5: every block but the two heroes has a colour, and only known colours are used", () => {
+  const src = fs.readFileSync(here("app.js"), "utf8");
+  const tones = [...src.matchAll(/\{ id: "[ob]\d", tone: "(\w+)"/g)].map((m) => m[1]);
+  assert.equal(tones.length, 13);
+  const css = fs.readFileSync(here("style.css"), "utf8");
+  for (const t of new Set(tones)) assert.ok(css.includes(`.tone-${t} {`), "css for tone " + t);
+});
+
+test("v5: titles and verdict chips stay short (9 words max in Vietnamese, the dot not counted)", () => {
+  const keys = ["o1Title", "o2Title", "o3Title", "o4All", "o4From", "o5Title", "o7Title", "cTitle", "cNoteShort",
+    "b1Title", "b1Sub", "b3Win", "b3WinHidden", "b4Title", "b5Title", "b6Credit", "b6Net", "b7Title", "rebTitle", "rebOnly",
+    "cRebFx", "cRebGold", "cShare", "cNetGold", "cMib", "cSwap", "cIbPay", "cCredit", "cPoints", "cContest", "ctaText", "peekTitle"];
+  const long = keys.filter((k) => D.ui[k].vi.replace(/·/g, " ").trim().split(/\s+/).length > 9);
+  assert.deepEqual(long, []);
+});
+
+test("v5: notes left the blocks and live in the one conditions list", () => {
+  const src = fs.readFileSync(here("app.js"), "utf8");
+  for (const k of ["o2Note", "o3Note", "o4Note", "o5Note", "o6Note", "o7Note", "b3Note", "b4Note", "b5Note", "b7Note", "rebNote", "peekText"]) {
+    // still allowed as a chart's screen-reader title, never as a visible note or line
+    assert.ok(!src.includes(`note: L("${k}"`) && !src.includes(`E("${k}"`), k + " is still shown");
+  }
+  const conds = src.slice(src.indexOf("const generalConds"), src.indexOf("// Short texts for the extras"));
+  for (const k of ["rebFine", "b5Assume", "b6Note", "promoBarsNote", "medianFoot", "onlyFoot", "estFoot", "cDeposit"]) assert.ok(conds.includes(`"${k}"`), k);
+  // the long disclaimer is gone from the footer, its facts are in the conditions
+  assert.ok(D.ui.condGeneral.some((x) => /10\/2026/.test(x.vi)) && D.ui.condGeneral.some((x) => /Spread/.test(x.vi)));
+});
+
 test("headlines stay short: 12 words max per Vietnamese sentence", () => {
-  const long = ["condGeneral", "cConds", "condMib", "disclaimer", "b5Assume"];
+  const long = ["condGeneral", "cConds", "condMib", "disclaimer", "b5Assume", "medianFoot"];
   const bad = [];
   for (const [k, v] of Object.entries(D.ui)) {
     if (long.includes(k)) continue;
@@ -304,6 +332,8 @@ test("charts: escape text, median line, coins, 12-month strip, ladder, date stri
   const hq = CH.heatPick([{ label: "A" }, { label: "B" }], [{ label: "Edge", cells: [{ lv: "good", text: "x" }, { lv: "mid", text: "-" }] }], { good: "g", mid: "m", weak: "w" }, { tmCol: false });
   assert.ok(hq.includes("hp-r one") && !hq.includes("hp-h"));
   // v4: "+25%" beside the TMGM bar
+  const hm2 = CH.heat([{ label: "TMGM", tm: true }, { label: "A" }], [{ label: "r", cells: [{ lv: "good", text: "y" }, { lv: "weak", text: "n" }] }], { good: "g", mid: "m", weak: "w" });
+  assert.ok(hm2.includes('class="lv-good tmc"') && hm2.includes('class="lv-weak"'));
   const ld2 = CH.ladder([{ kind: "Raw", tm: "Edge", rv: "Zero", cells: [{ show: true, tm: 5, rv: 4, tmText: "5", rvText: "4", max: 5, delta: "+25%" }] }], { cols: ["FX"], noneText: "None" });
   assert.ok(ld2.includes('class="ld-d">+25%<'));
   const ln = CH.lines([{ cls: "rv dash", pts: [[0, 0], [10, 5]] }, { cls: "tm", pts: [[0, 1], [10, 9]] }], { hereX: 8 });

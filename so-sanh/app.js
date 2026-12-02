@@ -62,7 +62,7 @@
   function calcSum() { return L("calcSum", { fx: usd(st.inp.lotsFx), gold: usd(st.inp.lotsGold) }); }
   function calcForm() {
     const f = (k, v) => (k === "share" ? v + "%" : usd(v));
-    const open = st.calcOpen == null ? isDesk() : st.calcOpen;
+    const open = !!st.calcOpen;
     const fields = Object.keys(D.sliders).map((k) => {
       const sl = D.sliders[k];
       return `<label class="fld"><span class="fld-l">${E(k)} <output id="o-${k}">${f(k, st.inp[k])}</output></span>` +
@@ -101,6 +101,9 @@
       list.map((s) => `<li>${esc(s)}</li>`).join("") + `</ul></details>`;
   }
   const generalConds = () => D.ui.condGeneral.map((x) => fill(t(x), { date: D.updated }))
+    .concat(M.competitionActive(D, today) ? [L("cDeposit", { sea: D.competition.depSea, dep: D.competition.dep })] : [])
+    .concat([L("medianFoot"), L("rebFine"), L("onlyFoot"), L("promoBarsNote"),
+      L("b5Assume", { c: D.longevity.clients, l: D.longevity.lots, s: D.longevity.stop }), L("b6Note"), L("contestFoot"), L("estFoot")])
     .concat(masked() ? [] : [t(D.ui.condMib)], M.competitionActive(D, today) ? D.ui.cConds.map((x) => t(x)) : []);
 
   // Short texts for the extras. b = null → TMGM (time-limited items checked against today). Returns { lv, text }.
@@ -203,11 +206,11 @@
       kpi(L("cStd"), usd(c.stdFirst) + ` <span>USD</span>`, L("cStdD", { n: c.stdGroups, sea: c.depSea })) +
       kpi(L("cWeekly"), usd(c.weekly) + ` <span>USD</span>`, L("cWeeklyD", { n: c.weeklyWinners })) +
       kpi(L("cMonthly"), usd(c.monthly) + ` <span>USD</span>`, L("cMonthlyD")) + `</div>`;
-    return panel("", big + strip + `<p class="fine">${E("cDeposit", { sea: c.depSea, dep: c.dep })}</p>` + rival, "contest" + (b ? " compact" : "")) + tiles;
+    return panel("", big + strip + rival, "contest" + (b ? " compact" : "")) + tiles;
   }
   function contestBlock(b) {
     if (!M.competitionActive(D, today)) return null;
-    return { title: L("cTitle", { v: usd(D.competition.pool) }), note: L("cNote", { reg: dayFmt(D.competition.regTo, true) }), body: contestBody(b) };
+    return { title: L("cTitle", { v: usd(D.competition.pool) }), note: L("cNoteShort", { reg: dayFmt(D.competition.regTo), sea: usd(D.competition.depSea) }), body: contestBody(b) };
   }
 
   // ---------- overview blocks ----------
@@ -244,14 +247,14 @@
     const tmP = M.promoMonth(D, D.brokers[0], st.inp).tm;
     const beat = pm.filter((x) => x.p.rv < x.p.tm).sort((x, y) => y.p.rv - x.p.rv);
     const bars = beat.length ? panel(L("promoBars"), CH.hbars([{ label: "TMGM", value: tmP, text: usd(tmP), tm: true, sel: true, mask: masked() }]
-      .concat(beat.map((x) => ({ label: nm(x.b), value: x.p.rv, text: usd(x.p.rv) }))), { cls: "wide", title: L("promoBars"), maskText: L("hiddenVal") }) +
-      `<p class="fine">${E("promoBarsNote")}</p>`) : "";
+      .concat(beat.map((x) => ({ label: nm(x.b), value: x.p.rv, text: usd(x.p.rv) }))), { cls: "wide", title: L("promoBars"), maskText: L("hiddenVal") })) : "";
     const pay = [payRow("TMGM", "month", true)].concat(D.brokers.map((b) => payRow(nm(b), b.ibPay))).filter(Boolean);
     const strip = D.tmgm.ibPay === "month" ? panel(L("o6Title"), CH.legend([{ cls: "tl-paid", label: L("lgPaid") }, { cls: "tl-life", label: L("lgLife") }]) +
-      CH.timeline(pay, { title: L("o6Title") }) + `<p class="fine">${E("o6Note")}</p>`) : "";
+      CH.timeline(pay, { title: L("o6Title") })) : "";
     return {
-      title: L("o5Title", { a: pc.a, b: pc.b }), note: L("o5Note"),
-      body: CH.heat(cols, rows, LEVELS()) + CH.heatPick(cols, rows, LEVELS(), { tmCol: true, sel: st.hp, pickLabel: L("pickBroker") }) + (bars || strip ? `<div class="grid2 mt">${bars}${strip}</div>` : ""),
+      title: L("o5Title", { a: pc.a, b: pc.b }), note: "",
+      body: CH.heat(cols, rows, LEVELS()) + CH.heatPick(cols, rows, LEVELS(), { tmCol: true, sel: st.hp, pickLabel: L("pickBroker") }) +
+        (M.competitionActive(D, today) ? `<p class="fine">${E("contestFoot")}</p>` : "") + (bars || strip ? `<div class="grid2 mt">${bars}${strip}</div>` : ""),
     };
   }
 
@@ -275,10 +278,10 @@
     const rows = D.accounts.map((a, i) => ({ label: a.name + " · " + L(KIND[a.kind]), cells: all.map((ps) => pairCell(ps[i])) }));
     const pcols = D.brokers.map((b) => ({ label: nmEst(b) }));
     const table = panel(L("pairsTitle"), `<p class="pairs-sum">${E("pairsSum", { n: pairsN })}</p>` +
-      CH.heat(pcols, rows, LEVELS()) + CH.heatPick(pcols, rows, LEVELS(), { tmCol: false, sel: st.hp, pickLabel: L("pickBroker") }) + `<p class="fine">${E("rebFine")}</p>`, "mt");
+      CH.heat(pcols, rows, LEVELS()) + CH.heatPick(pcols, rows, LEVELS(), { tmCol: false, sel: st.hp, pickLabel: L("pickBroker") }), "mt");
     return {
       title: L("o2Title", { v: n(M.tmAcc(D)[pick.k], 1), r: 1, n: pick.r.n }),
-      note: L("o2Note") + (D.brokers.some((b) => b.est) ? " * " + L("est") + "." : ""),
+      note: "",
       body: `<div class="grid2">${chart("gold")}${chart("fx")}</div>` + table,
     };
   }
@@ -291,7 +294,7 @@
     const v = Math.round(tm);
     return {
       title: L("o3Title", { v }),
-      note: L("o3Note"),
+      note: "",
       body: `<div class="grid2 wide-r">` +
         panel("", `<div class="coin-hero">${CH.coins(tm, { tm: true, label: "TMGM", text: L("coinsOf", { v }) })}</div>` +
           CH.legend([{ cls: "coin-on", label: L("toYou") }, { cls: "coin-off", label: L("toBroker") }])) +
@@ -307,7 +310,7 @@
     const best = now[0].b;
     const title = c.winsFrom === 0 ? L("o4All") : c.winsFrom != null ? L("o4From", { x: n(c.winsFrom) }) : L("o4None");
     return {
-      title, note: L("o4Note"),
+      title, note: "",
       body: panel("", CH.legend([{ cls: "rvx", label: L("others") }]) + incomeChart(D.brokers, c, best)),
     };
   }
@@ -321,7 +324,7 @@
     }).join("") + `</div>`;
     const notes = generalConds().concat(PUBLIC ? [] : D.brokers.map((b) => t(b.note)));
     return {
-      title: PUBLIC ? L("ctaTitle") : L("o7Title"), note: PUBLIC ? "" : L("o7Note"),
+      title: PUBLIC ? L("ctaTitle") : L("o7Title"), note: "",
       body: cards + cta(null) + conds(notes),
     };
   }
@@ -353,14 +356,14 @@
       return `<li class="ck"><span class="ck-ic">${icon(f[2])}</span><span class="ck-l">${E(f[1])}</span>` +
         `<span class="ck-us">${icon("check")}${esc(us.text)}</span><span class="ck-th">${icon("x")}${esc(th.text)}</span></li>`;
     }).join("");
-    const check = `<div class="panel"><div class="ck-head"><span></span><span></span><span>TMGM</span><span>${esc(nm(b))}</span></div><ul class="cklist">${rows}</ul></div>`;
+    const check = `<div class="panel"><div class="ck-head"><span></span><span></span><span>TMGM</span><span>${esc(nm(b))}</span></div><ul class="cklist">${rows}</ul>${list.some((m) => m.key === "contest") && b.contest === "none" ? `<p class="fine">${E("contestFoot")}</p>` : ""}</div>`;
     const p = b.ibPay != null ? M.promoMonth(D, b, st.inp) : null;
     const bars = p && p.tm > p.rv ? panel(L("promoBars"), CH.hbars([
       { label: "TMGM", value: p.tm, text: usd(p.tm) + " USD", tm: true, sel: true, mask: masked() },
       { label: nm(b), value: p.rv, text: usd(p.rv) + " USD" },
-    ], { cls: "wide", title: L("promoBars"), maskText: L("hiddenVal") }) + `<p class="fine">${E("promoBarsNote")}</p>`) : "";
+    ], { cls: "wide", title: L("promoBars"), maskText: L("hiddenVal") })) : "";
     return {
-      title: L("b4Title", { n: list.length, rival: nm(b) }), note: L("b4Note"),
+      title: L("b4Title", { n: list.length, rival: nm(b) }), note: "",
       body: bars ? `<div class="grid2 mix">${check}${bars}</div>` : check,
     };
   }
@@ -388,10 +391,9 @@
     }));
     const title = pairsN ? L("rebTitle", { rival: nm(b), n: pairsN }) + (onlyN ? " " + L("rebOnly", { m: onlyN }) : "") : L("rebOnlyAlone", { m: onlyN });
     return {
-      title, note: L("rebNote"),
-      body: panel("", CH.legend([{ cls: "tm", label: "TMGM" }, { cls: "rs", label: nm(b) }]) +
-        CH.ladder(rows, { kindHead: L("kindHead"), rvHead: nm(b), cols: [L("fx"), L("gold")], noneText: L("noSuch"), maskText: L("hiddenVal"), title }) +
-        `<p class="fine">${E("rebFine")}</p>`),
+      title, note: "",
+      body: panel("", 
+        CH.ladder(rows, { kindHead: L("kindHead"), rvHead: nm(b), cols: [L("fx"), L("gold")], noneText: L("noSuch"), maskText: L("hiddenVal"), title })),
     };
   }
 
@@ -413,7 +415,7 @@
           { label: nm(b), text: usd(m.rv.total) + " USD", parts: [{ cls: "rm", value: m.rv.keep, name: L("partKeep") }, { cls: "rs", value: m.rv.promo, name: L("partPromo") }] },
         ], { title: L("incomeNow") });
     return {
-      title, note: L("b3Note"),
+      title, note: "",
       body: `<div class="grid2 mix">` +
         panel("", incomeChart([b], c, b)) +
         panel(L("incomeNow"), now) +
@@ -429,15 +431,14 @@
     const series = (arr) => [r.clients].concat(arr).map((v, m) => [m, v]);
     return {
       title: L("b5Title", { m: r.months, tm: r.tm.active[end], c: r.clients, rival: nm(b), rv: r.rv.active[end] }),
-      note: L("b5Note"),
+      note: "",
       body: `<div class="grid2 mix">` +
         panel(L("b5Active"), CH.legend([{ cls: "tm", label: tmL }, { cls: "rv", label: rvL }]) +
-          CH.lines([{ cls: "rv", pts: series(r.rv.active) }, { cls: "tm", pts: series(r.tm.active) }], { xTicks: ticks, fmtX: (m) => (m ? L("monthN", { m }) : "0"), fmtY: (y) => n(y), title: L("b5Active") })) +
+          CH.lines([{ cls: "rv", pts: series(r.rv.active) }, { cls: "tm", pts: series(r.tm.active) }], { xTicks: ticks, fmtX: (m) => (m === ticks[ticks.length - 1] ? L("monthN", { m }) : String(m)), fmtY: (y) => n(y), title: L("b5Active") })) +
         panel(L("b5Income", { m: r.months }), CH.hbars([
           { label: tmL, value: r.tm.total, text: usd(r.tm.total) + " USD", tm: true, sel: true },
           { label: rvL, value: r.rv.total, text: usd(r.rv.total) + " USD" },
-        ], { cls: "wide" }) + `<p class="delta">${pctS(((r.tm.total - r.rv.total) / r.rv.total) * 100)}</p>` +
-          `<p class="fine">${E("b5Assume", { c: a.clients, l: a.lots, s: a.stop })}</p>`) +
+        ], { cls: "wide" }) + `<p class="delta">${pctS(((r.tm.total - r.rv.total) / r.rv.total) * 100)}</p>`) +
         `</div>`,
     };
   }
@@ -458,7 +459,7 @@
         CH.lines([{ cls: rvCls, pts: xs.map((x) => [x, M.creditAt(b.credit || null, x)]) }, { cls: "tm", pts: xs.map((x) => [x, M.creditAt(D.tmgm.credit, x)]) }],
           { xTicks: [0, 5000, 10000, 15000, 20000, 25000], fmtX: (v) => usd(v), fmtY: (v) => usd(v), hereX: dep, hereText: L("depAxis", { v: usd(dep) }), title: L("creditTitle") }) +
         CH.hbars([{ label: "TMGM", value: tmC, text: usd(tmC) + " USD", tm: true, sel: true }, { label: nm(b), value: rvC, text: usd(rvC) + " USD" }], { cls: "wide" }) +
-        (b.credit && b.credit.losable ? `<p class="fine">${E("b6Note")}</p>` : "")));
+        ""));
     }
     if (showNet) {
       const m = by.netGold;
@@ -480,7 +481,7 @@
       : { label: L(lab[m.key]), value: Math.min(m.pct, 300), text: pctS(m.pct) }));
     const notes = generalConds().concat(PUBLIC ? [] : [t(b.note)]);
     return {
-      title: L("b7Title", { rival: nm(b), n: ms.length }), note: L("b7Note"),
+      title: L("b7Title", { rival: nm(b), n: ms.length }), note: "",
       body: (rows.length ? panel("", CH.diverge(rows, { title: L("b7Title", { rival: nm(b), n: ms.length }) })) : "") + cta(b) + conds(notes),
     };
   }
@@ -490,22 +491,22 @@
   // key = same section on every tab (kept when you switch broker); toc = label in the section nav; fold = chart behind a toggle on phones.
   const OVERVIEW = [
     { id: "o1", key: "top", hero: true, fill: oHero },
-    { id: "o2", key: "promo", toc: "tocPromo", icon: "gift", fill: oPromo },
-    { id: "o3", key: "contest", toc: "tocContest", icon: "trophy", fill: () => contestBlock(null) },
-    { id: "o4", key: "reb", toc: "tocReb", icon: "coins", fill: oRebate },
-    { id: "o5", key: "share", toc: "tocShare", icon: "coins", fill: oShare },
-    { id: "o6", key: "income", toc: "tocIncome", icon: "chart", form: true, fill: oIncome },
-    { id: "o7", key: "brokers", toc: "tocBrokers", icon: "arrow", fill: o7 },
+    { id: "o2", tone: "lime", key: "promo", toc: "tocPromo", icon: "gift", fill: oPromo },
+    { id: "o3", tone: "amber", key: "contest", toc: "tocContest", icon: "trophy", fill: () => contestBlock(null) },
+    { id: "o4", tone: "blue", key: "reb", toc: "tocReb", icon: "coins", fill: oRebate },
+    { id: "o5", tone: "blue", key: "share", toc: "tocShare", icon: "coins", fill: oShare },
+    { id: "o6", tone: "sky", key: "income", toc: "tocIncome", icon: "chart", form: true, fill: oIncome },
+    { id: "o7", tone: "navy", key: "brokers", toc: "tocBrokers", icon: "arrow", fill: o7 },
   ];
   const BROKER = [
     { id: "b1", key: "top", hero: true, fill: bHero },
-    { id: "b2", key: "promo", toc: "tocPromo", icon: "gift", fill: bPromo },
-    { id: "b3", key: "contest", toc: "tocContest", icon: "trophy", tight: true, fill: contestBlock },
-    { id: "b4", key: "reb", toc: "tocReb", icon: "coins", fill: bRebate },
-    { id: "b5", key: "income", toc: "tocIncome", icon: "chart", form: true, fill: bIncome },
-    { id: "b6", key: "long", toc: "tocLong", icon: "hourglass", fold: true, fill: bLong },
-    { id: "b7", key: "clients", toc: "tocClients", icon: "user", fold: true, fill: bClients },
-    { id: "b8", key: "score", toc: "tocScore", icon: "star", fill: bScore },
+    { id: "b2", tone: "lime", key: "promo", toc: "tocPromo", icon: "gift", fill: bPromo },
+    { id: "b3", tone: "amber", key: "contest", toc: "tocContest", icon: "trophy", tight: true, fill: contestBlock },
+    { id: "b4", tone: "blue", key: "reb", toc: "tocReb", icon: "coins", fill: bRebate },
+    { id: "b5", tone: "sky", key: "income", toc: "tocIncome", icon: "chart", form: true, fill: bIncome },
+    { id: "b6", tone: "navy", key: "long", toc: "tocLong", icon: "hourglass", fold: true, fill: bLong },
+    { id: "b7", tone: "teal", key: "clients", toc: "tocClients", icon: "user", fold: true, fill: bClients },
+    { id: "b8", tone: "score", key: "score", toc: "tocScore", icon: "star", fill: bScore },
   ];
   let blocks = OVERVIEW, cur = null;
 
@@ -516,7 +517,7 @@
     const form = PEEK_HASH ? `<form class="peek-form" onsubmit="return false"><label class="sr" for="peekIn">${E("peekLabel")}</label>` +
       `<input id="peekIn" type="text" autocomplete="off" spellcheck="false" maxlength="20" placeholder="${esc(L("peekPlaceholder"))}">` +
       `<button type="submit" class="btn" id="peekGo">${E("peekSubmit")}</button></form>` : "";
-    return `<div class="peek-bar" id="peekPop" hidden><div class="wrap"><p class="peek-t">${icon("shield")}<span><b>${E("peekTitle")}</b> ${E("peekText")}</span></p>` +
+    return `<div class="peek-bar" id="peekPop" hidden><div class="wrap"><p class="peek-t">${icon("shield")}<span><b>${E("peekTitle")}</b></span></p>` +
       `<div class="peek-act">${form}${wa}</div><p class="peek-msg" id="peekMsg" role="alert"></p></div></div>`;
   }
   async function tryPeek() {
@@ -579,7 +580,7 @@
     const toc = $("toc"), box = $("tocIn");
     const items = blocks.filter((bk) => !bk.hero && bk.toc && $(bk.id) && !$(bk.id).hidden);
     toc.hidden = !items.length;
-    const html = items.map((bk) => `<a href="#${bk.id}" data-sec="${bk.id}">${esc(L(bk.toc))}</a>`).join("");
+    const html = items.map((bk) => `<a href="#${bk.id}" data-sec="${bk.id}" class="tone-${bk.tone || "navy"}">${esc(L(bk.toc))}</a>`).join("");
     if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html; st.tocOn = null; }
     setHdrVar();
     spy();
@@ -630,7 +631,7 @@
         set("h-" + bk.id, head(bk, r));
       }
       set("b-" + bk.id, bk.fold
-        ? `<details class="blk-fold"${wasOpen ? " open" : ""}><summary><span>${E("showChart")}</span>${icon("chevron")}</summary>${r.body}</details>`
+        ? `<details class="blk-fold"${wasOpen ? " open" : ""}><summary><span class="fo-c">${E("showChart")}</span><span class="fo-o">${E("hideChart")}</span>${icon("chevron")}</summary>${r.body}</details>`
         : r.body);
     }
     document.querySelectorAll("details.conds").forEach((d, i) => { d.open = !!open[i]; });
@@ -699,7 +700,7 @@
     set("pickSlot", pickHTML());
     set("tabsInner", tabsHTML());
     $("main").innerHTML = topStrip() + blocks.map((bk) =>
-      `<section class="block${bk.hero ? " hero" : ""}" id="${bk.id}" data-key="${bk.key}"><div class="wrap">` +
+      `<section class="block${bk.hero ? " hero" : ""}${bk.tone ? " tone-" + bk.tone : ""}" id="${bk.id}" data-key="${bk.key}"><div class="wrap">` +
       (bk.hero ? "" : `<div class="sec-head" id="h-${bk.id}"></div>`) + (bk.form ? calcForm() : "") +
       `<div id="b-${bk.id}"></div></div></section>`).join("") + pager();
     $("disclaimer").textContent = L("disclaimer");
@@ -787,7 +788,7 @@
     spy();
     const d = isDesk();
     // phone -> desktop: folded charts and sliders would stay hidden, so open them
-    if (d && !wasDesk) document.querySelectorAll("details.blk-fold, details.calc-fold").forEach((x) => { x.open = true; });
+    if (d && !wasDesk) document.querySelectorAll("details.blk-fold").forEach((x) => { x.open = true; });
     wasDesk = d;
   });
   document.addEventListener("toggle", (ev) => { if (ev.target && ev.target.id === "calcFold") st.calcOpen = ev.target.open; }, true);
