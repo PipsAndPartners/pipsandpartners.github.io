@@ -95,6 +95,9 @@ Danh sách 29 quốc gia và vùng lãnh thổ TMGM chưa nhận khách, chia th
 - Số KM MIB và rebate STD05 bị che như slide 5 và 9: thanh của TMGM vẫn dài nhất, số hiện mờ. Nhập mã xem (cùng mã, nhớ ở `pp-peek`) thì hiện số.
 - File: `so-sanh/data.js` (câu chữ, số công khai của TMGM), `app.js`, `model.js`, `charts.js`, `calc.js` (bản riêng), `style.css`, `icons.js`. Test: `tests/so-sanh.test.js`.
 - Đổi CSS/JS trong `so-sanh/`: tăng `?v=` trong `so-sanh/index.html`.
+- Giao diện (v4): font Be Vietnam Pro, màu navy / xanh / lime như trang chính; header có logo TMGM. Chỉ mục lục (KM · Cuộc thi · Rebate…) dính khi cuộn, mục đang xem sáng lên; nút ↑ lên đầu; cuối tab sàn có nút sàn trước / sau; đổi tab giữ nguyên phần đang xem. Dải mỏng đầu trang: Q4 còn bao nhiêu ngày và nút "Số ẩn · Nhập mã" (bấm mới mở ô nhập mã).
+- Điện thoại: bảng KM và bảng cặp tài khoản đổi thành thẻ chọn từng sàn (`CH.heatPick`); thanh kéo nằm sau "Đổi số liệu"; "Đường dài" và "Khách" chỉ hiện sau nút "Xem biểu đồ"; ô bấm tối thiểu 44px (mục lục 44px). In / PDF mở sẵn mọi phần đang gập.
+- Mỗi khối trong `app.js` có `key` (cùng phần ở mọi tab) và `toc` (nhãn trong mục lục, khóa chữ nằm ở `data.js`); thêm khối mới thì thêm cả hai.
 
 ## Trang ưu đãi (`/promotions/`)
 

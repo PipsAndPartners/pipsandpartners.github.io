@@ -307,6 +307,27 @@
       ctaMsg: T("Chào anh/chị, em muốn nhận bảng tính TMGM so với {rival}.", "Hi, I'd like the TMGM vs {rival} calculation sheet.", "您好，我想要 TMGM 与 {rival} 的对比计算表。"),
       ctaAll: T("các sàn khác", "other brokers", "其他平台"),
 
+      // v4: navigation, folds, chart words
+      tocLabel: T("Mục lục trang", "On this page", "本页目录"),
+      tocPromo: T("KM", "Rewards", "奖励"),
+      tocContest: T("Cuộc thi", "Contest", "大赛"),
+      tocReb: T("Rebate", "Rebate", "返佣"),
+      tocShare: T("1 USD", "$1", "1 美元"),
+      tocIncome: T("Thu nhập", "Income", "收入"),
+      tocLong: T("Đường dài", "Long game", "长期"),
+      tocClients: T("Khách", "Clients", "客户"),
+      tocScore: T("Tổng kết", "Summary", "总结"),
+      tocBrokers: T("Chọn sàn", "Brokers", "平台"),
+      toTop: T("Lên đầu trang", "Back to top", "返回顶部"),
+      pagerPrev: T("Trước", "Previous", "上一个"),
+      pagerNext: T("Sau", "Next", "下一个"),
+      showChart: T("Xem biểu đồ", "Show chart", "查看图表"),
+      calcEdit: T("Đổi số liệu", "Change numbers", "修改数据"),
+      calcSum: T("{fx} lot FX · {gold} lot vàng", "{fx} FX · {gold} gold lots", "外汇 {fx} 手 · 黄金 {gold} 手"),
+      axisUsd: T("USD/tháng", "USD/month", "美元/月"),
+      axisHidden: T("USD/tháng · số đang ẩn", "USD/month · figures hidden", "美元/月 · 数字已隐藏"),
+      peekChip: T("Số ẩn · Nhập mã", "Hidden · Enter code", "已隐藏 · 输入查看码"),
+
       condMib: T("KM MIB: bảng 5 bậc chính thức, 1.300–20.000 USD/tháng, cần đạt cả net deposit và lot.", "MIB rewards: official 5-tier table, USD 1,300–20,000 a month, needs both net deposit and lots.", "MIB 奖励：官方 5 档表，每月 1,300–20,000 美元，需同时达到净入金和手数。"),
       condGeneral: [
         T("Số liệu là ước tính, cập nhật {date}. Spread thay đổi theo thị trường.", "Figures are estimates, updated {date}. Spreads move with the market.", "数据为估算值，更新于 {date}。点差随市场变化。"),

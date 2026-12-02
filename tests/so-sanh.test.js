@@ -77,6 +77,17 @@ test("every text the app uses exists in data.js", () => {
   assert.deepEqual([...used].filter((k) => !(k in D.ui)), []);
 });
 
+test("section nav labels and block keys exist (v4)", () => {
+  const src = fs.readFileSync(here("app.js"), "utf8");
+  const toc = [...src.matchAll(/toc: "(\w+)"/g)].map((m) => m[1]);
+  assert.ok(toc.length >= 10, "toc labels found: " + toc.length);
+  assert.deepEqual(toc.filter((k) => !(k in D.ui)), []);
+  // every block has a key; the keys shared by overview and broker tabs are the ones kept when you switch tab
+  const keys = [...src.matchAll(/\{ id: "[ob]\d", key: "(\w+)"/g)].map((m) => m[1]);
+  assert.equal(keys.length, 15);
+  for (const k of ["promo", "contest", "reb", "income"]) assert.equal(keys.filter((x) => x === k).length, 2, k);
+});
+
 test("headlines stay short: 12 words max per Vietnamese sentence", () => {
   const long = ["condGeneral", "cConds", "condMib", "disclaimer", "b5Assume"];
   const bad = [];
@@ -278,6 +289,23 @@ test("charts: escape text, median line, coins, 12-month strip, ladder, date stri
   assert.ok(hm.includes("TMGM: hidden"));
   const lm = CH.ladder([{ kind: "High", tm: "STD05", rv: null, cells: [{ show: true, mask: true, tm: 15, rv: null, tmText: "", max: 10 }] }], { cols: ["FX"], noneText: "None", maskText: "hidden" });
   assert.ok(lm.includes("ld-bar tm masked") && !/>15</.test(lm));
+  // v4: end-of-line names (pushed apart), area under a series, y-axis title
+  const nl = CH.lines([{ cls: "rv", name: "Other", pts: [[0, 0], [10, 8.9]] }, { cls: "tm", name: "TMGM", area: true, pts: [[0, 1], [10, 9]] }], { yTitle: "USD/month" });
+  assert.equal((nl.match(/class="ln-name /g) || []).length, 2);
+  assert.ok(nl.includes('class="ar tm"') && nl.includes("USD/month") && nl.includes(">TMGM<") && nl.includes(">Other<"));
+  const ys = [...nl.matchAll(/class="ln-name [^"]*" x="[\d.]+" y="([\d.]+)"/g)].map((m) => Number(m[1]));
+  assert.ok(Math.abs(ys[0] - ys[1]) >= 16, "names do not overlap");
+  // v4: the table as cards for phones, every broker's pane in the HTML, the chosen one visible
+  const hp = CH.heatPick([{ label: "TMGM" }, { label: "A" }, { label: "B" }], [{ label: "Row", cells: [{ lv: "good", text: "yes" }, { lv: "weak", text: "no" }, { lv: "mid", text: "?" }] }], { good: "g", mid: "m", weak: "w" }, { tmCol: true, sel: 1, pickLabel: "pick" });
+  assert.equal((hp.match(/class="hp-tab"/g) || []).length, 2);
+  assert.equal((hp.match(/class="hp-pane"/g) || []).length, 2);
+  assert.equal((hp.match(/ hidden>/g) || []).length, 1);
+  assert.ok(hp.includes('data-hp="1" aria-pressed="true"') && hp.includes("lv-good") && hp.includes("lv-mid"));
+  const hq = CH.heatPick([{ label: "A" }, { label: "B" }], [{ label: "Edge", cells: [{ lv: "good", text: "x" }, { lv: "mid", text: "-" }] }], { good: "g", mid: "m", weak: "w" }, { tmCol: false });
+  assert.ok(hq.includes("hp-r one") && !hq.includes("hp-h"));
+  // v4: "+25%" beside the TMGM bar
+  const ld2 = CH.ladder([{ kind: "Raw", tm: "Edge", rv: "Zero", cells: [{ show: true, tm: 5, rv: 4, tmText: "5", rvText: "4", max: 5, delta: "+25%" }] }], { cols: ["FX"], noneText: "None" });
+  assert.ok(ld2.includes('class="ld-d">+25%<'));
   const ln = CH.lines([{ cls: "rv dash", pts: [[0, 0], [10, 5]] }, { cls: "tm", pts: [[0, 1], [10, 9]] }], { hereX: 8 });
   assert.equal((ln.match(/<polyline/g) || []).length, 2);
   assert.ok(ln.includes('class="ln rv dash"'));
