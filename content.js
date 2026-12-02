@@ -184,6 +184,8 @@
       searchFor: T("Tìm: “{v}”", "Search for: “{v}”", "請搜尋：「{v}」"),
       see: T("Xem", "See", "查看"),
       illustrative: T("Ví dụ minh họa, không phải cam kết thu nhập", "Illustrative example, not an income guarantee", "僅為示例，並非收入承諾"),
+      // Nút lớn ở slide So sánh: mở trang so sánh chi tiết so-sanh/ (tab mới, cùng ngôn ngữ). Tên nút giữ "More Detail" ở cả 3 ngôn ngữ.
+      moreDetail: T("More Detail", "More Detail", "More Detail"),
       supportTitle: {
         mib: T("Đồng hành cùng MIB", "Supporting your MIB business", "全程支援您的 MIB 業務"),
         ib: T("Đồng hành cùng IB", "Supporting your IB business", "全程支援您的 IB 業務"),

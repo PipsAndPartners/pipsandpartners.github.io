@@ -485,6 +485,9 @@ ul.ex-sample { margin: .5rem 0 0; padding-left: 1.1rem; display: grid; gap: .3re
 .calc { display: grid; gap: .75rem; border: 2px dashed var(--line-2); }
 .calc h3 { margin: 0; }
 .calc .btn { justify-self: start; }
+.more-detail { margin: 0 0 1.25rem; }
+.more-detail .btn { font-size: 1.2rem; padding: 1rem 2.2rem; box-shadow: 0 8px 22px rgba(0, 0, 0, .12); }
+@media print { .more-detail { display: none; } }
 .illus { display: flex; gap: .5rem; align-items: center; margin-top: 1.25rem; font-weight: 700; font-size: .85rem; }
 .illus .ic { color: var(--blue); }
 @media (max-width: 1100px) { .ex { grid-template-columns: 1fr 1fr; } .ex-chart { grid-column: 1 / -1; order: -1; } }
