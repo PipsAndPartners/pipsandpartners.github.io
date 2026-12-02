@@ -87,6 +87,15 @@ Một tháng của MIB có Sub-IB (chia rebate cho Sub-IB, thưởng KM MIB), c�
 
 Danh sách 29 quốc gia và vùng lãnh thổ TMGM chưa nhận khách, chia theo khu vực, có ô **Kiểm tra quốc gia của khách** (gõ tiếng Anh, tiếng Việt có/không dấu hoặc tiếng Trung). Thêm/bớt nước: sửa `sections["khong-ho-tro"].regions` trong `content.js` (tên 3 ngôn ngữ + `alias` là tên gọi khác); số trên tiêu đề tự đếm. Sửa xong chạy test `khong-ho-tro` (nó so với danh sách gốc, nên cập nhật `LIST` trong test cùng lúc).
 
+## Slide 12 → trang So sánh chi tiết (`/so-sanh/`)
+
+- Nút lớn **More Detail** ở slide So sánh mở `so-sanh/#vs=overview&lang=<ngôn ngữ>` trong tab mới. Trang có nút quay về slide So sánh.
+- Trang so TMGM với từng sàn, mỗi sàn một tab (EN / VI / 中文): KM, Trading Competition, rebate theo loại tài khoản, thu nhập, đi đường dài, khách. Khối nào TMGM không hơn thì ẩn.
+- Số các sàn đối thủ và bậc KM MIB/IB nằm trong phần khóa: `private/locked-source.json` → `data.bidding.brokers` (cùng `data.mibTiers`, `data.ibTiers`). Sửa xong chạy `node scripts/lock.mjs --open` (đang ở chế độ mở; bỏ `--open` để khóa lại). Chế độ khóa: trang dùng khóa trang chính đã nhớ (`pp-key`); chưa có thì hiện thẻ "Trang này cần mã truy cập".
+- Số KM MIB và rebate STD05 bị che như slide 5 và 9: thanh của TMGM vẫn dài nhất, số hiện mờ. Nhập mã xem (cùng mã, nhớ ở `pp-peek`) thì hiện số.
+- File: `so-sanh/data.js` (câu chữ, số công khai của TMGM), `app.js`, `model.js`, `charts.js`, `calc.js` (bản riêng), `style.css`, `icons.js`. Test: `tests/so-sanh.test.js`.
+- Đổi CSS/JS trong `so-sanh/`: tăng `?v=` trong `so-sanh/index.html`.
+
 ## Trang ưu đãi (`/promotions/`)
 
 - Dữ liệu ở `promotions/promos-data.js` (biến `window.PROMOS`). `from`/`until` là ngày bắt đầu và hết hạn: hết hạn thì tự ẩn. `hidden: true` để ẩn tay. Ưu đãi đã đóng đăng ký nhưng còn hoàn tất dùng nhóm `followup` kèm `regUntil`.
