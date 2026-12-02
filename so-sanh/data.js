@@ -326,7 +326,7 @@
       calcSum: T("{fx} lot FX · {gold} lot vàng", "{fx} FX · {gold} gold lots", "外汇 {fx} 手 · 黄金 {gold} 手"),
       axisUsd: T("USD/tháng", "USD/month", "美元/月"),
       axisHidden: T("USD/tháng · ẩn số", "USD/month · hidden", "美元/月 · 已隐藏"),
-      peekChip: T("Số ẩn · Nhập mã", "Hidden · Enter code", "已隐藏 · 输入查看码"),
+      peekChip: T("Xem số", "Show figures", "查看数字"),
 
       cNoteShort: T("Nạp từ {sea} USD.", "Deposit from USD {sea}.", "入金 {sea} 美元起。"),
       contestFoot: T("* Không thấy trong khảo sát 7 sàn SEA.", "* Not found in the survey of 7 SEA brokers.", "* 东南亚 7 家平台调研中未见。"),
@@ -334,6 +334,14 @@
       onlyFoot: T("“Chỉ TMGM”: sàn đó không có loại này, theo khảo sát.", "“Only at TMGM”: that broker has no such account, per the survey.", "“仅 TMGM”：依据调研，该平台没有此类账户。"),
       estFoot: T("* Số ước tính, chưa có trong khảo sát.", "* Estimates, not in the survey.", "* 估算数据，不在调研范围内。"),
       medianFoot: T("Rebate: tài khoản không phí hoa hồng. Vạch đứt là trung vị các sàn khác.", "Rebates: commission-free accounts. The dashed line is the other brokers' median.", "返佣：免佣账户。虚线为其他平台中位数。"),
+      hdrTitle: T("So sánh chi tiết", "Detailed comparison", "详细对比"),
+      banKick: T("Rebate · tài khoản tiêu chuẩn", "Rebates · standard accounts", "返佣 · 标准账户"),
+      banTitle: T("TMGM trả nhiều hơn {v}/tháng.", "TMGM pays {v} more a month.", "TMGM 每月多付 {v}。"),
+      amt: T("{v} USD", "USD {v}", "{v} 美元"),
+      banPct: T("thu nhập cao hơn {rival}", "more income than {rival}", "收入高于 {rival}"),
+      banRank: T("trong {n} sàn · cùng khối lượng", "of {n} brokers · same volume", "{n} 家平台中 · 同等交易量"),
+      getSheet: T("Nhận bảng tính", "Get the sheet", "获取计算表"),
+      seeMore: T("Xem chi tiết", "See details", "查看详情"),
       condMib: T("KM MIB: bảng 5 bậc chính thức, 1.300–20.000 USD/tháng, cần đạt cả net deposit và lot.", "MIB rewards: official 5-tier table, USD 1,300–20,000 a month, needs both net deposit and lots.", "MIB 奖励：官方 5 档表，每月 1,300–20,000 美元，需同时达到净入金和手数。"),
       condGeneral: [
         T("Số liệu là ước tính, cập nhật {date}. Spread thay đổi theo thị trường.", "Figures are estimates, updated {date}. Spreads move with the market.", "数据为估算值，更新于 {date}。点差随市场变化。"),

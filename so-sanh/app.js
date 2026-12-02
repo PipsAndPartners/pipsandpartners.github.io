@@ -54,7 +54,7 @@
   const writeHash = () => history.replaceState(null, "", location.pathname + location.search + "#vs=" + st.vs + "&lang=" + st.lang);
 
   // ---------- shared pieces ----------
-  const head = (bk, r) => `<h2>${bk.icon ? `<span class="h-ic">${icon(bk.icon)}</span>` : ""}<span>${esc(r.title)}</span></h2>` +
+  const head = (bk, r, i) => `<p class="sec-eb"><i aria-hidden="true"></i>${String(i).padStart(2, "0")} · ${E(bk.toc)}</p><h2><span>${esc(r.title)}</span></h2>` +
     (r.note ? `<p class="note">${esc(r.note)}</p>` : "");
   const panel = (title, body, cls) => `<div class="panel${cls ? " " + cls : ""}">${title ? `<h3>${esc(title)}</h3>` : ""}${body}</div>`;
   const kpi = (label, value, sub, cls) => `<div class="kpi${cls ? " " + cls : ""}"><div class="k-l">${esc(label)}</div><div class="k-v">${value}</div>${sub ? `<div class="k-d">${esc(sub)}</div>` : ""}</div>`;
@@ -224,15 +224,19 @@
     if (!order[0].tm) return null;
     const pc = promoCount();
     const shTm = M.shareBack(D, null, "gold"), shTop = Math.max(...D.brokers.map((b) => M.shareBack(D, b, "gold")));
-    const k2 = M.competitionActive(D, today)
-      ? kpi(L("kContest"), cnt(D.competition.pool) + ` <span>USD</span>`, L("kContestD", { d: regDays() }))
-      : Math.round(shTm) > Math.round(shTop) ? kpi(L("k2"), cnt(Math.round(shTm)) + `<span>¢</span>`, L("k2d", { n: N })) : "";
+    const stats = [
+      pc.a > pc.b && [cnt(pc.a) + "/" + pc.a, L("kPromo"), L("kPromoD", { b: pc.b })],
+      M.competitionActive(D, today) ? [cnt(D.competition.pool) + " USD", L("kContest"), L("kContestD", { d: regDays() })]
+        : Math.round(shTm) > Math.round(shTop) && [cnt(Math.round(shTm)) + "¢", L("k2"), L("k2d", { n: N })],
+      [cnt(acc.gold) + " USD", L("k1"), L("k1d", { r: gold.rank, n: gold.n })],
+    ].filter(Boolean);
     return {
-      body: `<p class="eyebrow">${E("eyebrow")}</p><h1>${E("o1Title", { n: N })}</h1><p class="sub">${E("o1Sub")}</p>` +
-        `<div class="kpis three">` +
-        (pc.a > pc.b ? kpi(L("kPromo"), cnt(pc.a) + `<span>/${pc.a}</span>`, L("kPromoD", { b: pc.b })) : "") + k2 +
-        kpi(L("k1"), cnt(acc.gold) + ` <span>USD</span>`, L("k1d", { r: gold.rank, n: gold.n })) +
-        `</div>` + CH.dots(order, { title: L("dotsCap") }) + `<p class="rk-cap">${E("dotsCap")}</p>`,
+      body: `<div class="ban"><div class="ban-l"><p class="ban-k">${E("eyebrow")}</p>` +
+        `<div class="face">${TM_LOGO}<span class="vs">VS</span><span class="stack">${D.brokers.map((b) => `<span class="mono">${esc(mono(b))}</span>`).join("")}</span></div>` +
+        `<h1>${E("o1Title", { n: N })}</h1><p class="sub">${E("o1Sub")}</p>${banCtas()}</div>` +
+        `<div class="ban-r"><div class="v-pct">#1</div><p class="v-pl">${E("banRank", { n: N })}</p>` +
+        `<div class="v-bars">${CH.hbars(order.slice(0, 3).map((x) => ({ label: x.label, value: x.v, text: usd(x.v) + " USD", tm: x.tm, sel: x.tm })), { cls: "wide", title: L("dotsCap") })}</div>` +
+        `<ul class="chips">${stats.map(([v, l, dd]) => `<li>${icon("check")}<span><b>${v}</b> ${esc(l)} · ${esc(dd)}</span></li>`).join("")}</ul></div></div>`,
     };
   }
 
@@ -334,15 +338,16 @@
     const r = M.rebateMonth(D, b, st.inp);
     if (!(r.diff > 0)) return null;
     const wins = M.topWins(D, b, st.inp, today);
+    const title = esc(L("banTitle", { v: "\u0001" })).replace("\u0001", `<em>${esc(L("amt", { v: usd(r.diff) }))}</em>`);
     return {
-      body: `<p class="eyebrow">${E("bEyebrow", { rival: nm(b).toUpperCase() })}${b.est ? ` <span class="tag">${E("est")}</span>` : ""}</p>` +
-        `<div class="verdict"><div class="v-main"><span class="mono big">${esc(mono(b))}</span><h1>${E("b1Title", { rival: nm(b), v: usd(r.diff) })}</h1>` +
-        `<p class="sub">${E("b1Sub", { fx: n(st.inp.lotsFx), gold: n(st.inp.lotsGold) })}</p>` +
+      body: `<div class="ban"><div class="ban-l"><p class="ban-k">${E("banKick")}${b.est ? ` <span class="tag">${E("est")}</span>` : ""}</p>` +
+        `<div class="face">${TM_LOGO}<span class="vs">VS</span><span class="face-rv"><span class="mono">${esc(mono(b))}</span><span>${esc(nm(b))}</span></span></div>` +
+        `<h1>${title}</h1><p class="sub">${E("b1Sub", { fx: n(st.inp.lotsFx), gold: n(st.inp.lotsGold) })}</p>${banCtas()}</div>` +
+        `<div class="ban-r"><div class="v-pct">${pctS(r.pct)}</div><p class="v-pl">${E("banPct", { rival: nm(b) })}</p>` +
         `<div class="v-bars">${CH.hbars([
           { label: tmLabel, value: r.tm, text: usd(r.tm) + " USD", tm: true, sel: true },
           { label: nm(b) + " " + b.std.acc, value: r.rv, text: usd(r.rv) + " USD" },
-        ], { cls: "wide", title: L("b1Title", { rival: nm(b), v: usd(r.diff) }) })}</div></div>` +
-        `<div class="v-side"><div class="v-pct">${pctS(r.pct)}</div>` +
+        ], { cls: "wide", title: L("b1Title", { rival: nm(b), v: usd(r.diff) }) })}</div>` +
         `<ul class="chips">${wins.map((m) => `<li>${icon(CHIP_ICON[m.key])}<span>${esc(chipText(m, b))}</span></li>`).join("")}</ul></div></div>`,
     };
   }
@@ -537,14 +542,14 @@
     render();
   }
 
-  // One thin row: Q4 countdown and a "figures hidden" button that opens the code form
-  function topStrip() {
-    const days = M.ecnDaysLeft(D, today);
-    const q4 = M.ecnActive(D, today) ? `<span class="chip chip--warn" title="${E("ecnBanner")}">${icon("zap")}<span>${E("q4Tag", { d: days })}</span></span>` : "";
-    const pk = masked() ? `<button type="button" class="chip chip--acc" id="peekToggle" aria-expanded="false" aria-controls="peekPop">${icon("shield")}<span>${E("peekChip")}</span>${icon("chevron")}</button>` : "";
-    if (!q4 && !pk) return "";
-    return `<div class="strip"><div class="wrap strip-in">${q4}${pk}</div>${masked() ? peekBar() : ""}</div>`;
-  }
+  const q4Chip = () => (M.ecnActive(D, today) ? `<span class="chip chip--q4" title="${E("ecnBanner")}">${icon("zap")}<span>${E("q4Tag", { d: M.ecnDaysLeft(D, today) })}</span></span>` : "");
+  const peekBtn = (cls) => (masked() ? `<button type="button" class="peek-tg ${cls}" aria-expanded="false" aria-controls="peekPop">${icon("shield")}<span>${E("peekChip")}</span></button>` : "");
+  const TM_LOGO = `<img class="face-logo" src="../img/logo-tmgm-white.webp" alt="TMGM">`;
+  // Banner buttons: get the sheet (jumps to the contact box), see the details, the Q4 countdown; on phones also "show figures"
+  const banCtas = () => `<div class="ban-cta"><button type="button" class="btn" data-go="cta">${E("getSheet")}</button>` +
+    `<button type="button" class="btn ban-gh" data-go="first">${E("seeMore")}${icon("chevron")}</button>${q4Chip()}${peekBtn("on-ban")}</div>`;
+  // The code form opens at the top of the page, under the header
+  const topStrip = () => (masked() ? peekBar() : "");
 
   // Previous / next broker at the end of a broker tab
   function pager() {
@@ -555,11 +560,11 @@
     return `<div class="wrap pager-wrap"><nav class="pager" aria-label="${esc(L("tabsLabel"))}">${btn(prev, "prev")}${btn(next, "next")}</nav></div>`;
   }
 
-  const brokerItems = () => [["overview", L("tabOverview"), ""]].concat(D.brokers.map((b) => [b.id, nmEst(b), pctS(M.rebateMonth(D, b, st.inp).pct)]));
-  // Chosen broker as a select (phones: shown in the header row)
+  const brokerItems = () => [["overview", L("tabOverview"), ""]].concat(D.brokers.map((b) => [b.id, nm(b), pctS(M.rebateMonth(D, b, st.inp).pct)]));
+  // Chosen broker as a select: phones show it in the header, every screen in the bar that sticks after the banner
   function pickHTML() {
     if (PUBLIC) return "";
-    return `<label class="pick-sel"><span class="sr">${E("pickBroker")}</span><select id="pickSel">` +
+    return `<label class="pick-sel"><span class="sr">${E("pickBroker")}</span><select class="pick-s">` +
       brokerItems().map(([id, lab, p]) => `<option value="${id}"${id === st.vs ? " selected" : ""}>${esc(lab)}${p ? " · " + p : ""}</option>`).join("") + `</select></label>`;
   }
   function tabsHTML() {
@@ -568,13 +573,10 @@
       `<button type="button" role="tab" data-vs="${id}" aria-selected="${id === st.vs}"><span class="t-n">${esc(lab)}</span>${p ? `<span class="t-p" data-p="${id}">${p}</span>` : ""}</button>`).join("") + `</div>`;
   }
 
-  // Section nav under the header: only blocks that are shown; the one in view is highlighted
-  // Only the section nav stays stuck: the logo row and the broker tabs scroll away (header top = minus their height)
+  // Section bar: fixed, slides in once the banner has scrolled away; blocks stop under it (--hdr)
   const tocH = () => ($("toc").hidden ? 0 : $("toc").offsetHeight);
   function setHdrVar() {
-    const root = document.documentElement.style;
-    root.setProperty("--hdr", tocH() + "px");
-    root.setProperty("--hdr-top", $("hdr").offsetHeight - tocH() + "px");
+    document.documentElement.style.setProperty("--hdr", tocH() + "px");
   }
   function updateToc() {
     const toc = $("toc"), box = $("tocIn");
@@ -587,6 +589,8 @@
   }
   function spy() {
     if (!st.ready) return;
+    const hero = document.querySelector("#main .block.hero:not([hidden])");
+    $("toc").classList.toggle("show", hero ? hero.getBoundingClientRect().bottom < 64 : window.scrollY > $("hdr").offsetHeight);
     const top = tocH() + 40;
     let act = null;
     for (const bk of blocks) {
@@ -628,7 +632,7 @@
       if (!bk.hero) {
         sec.classList.toggle("alt", vis % 2 === 0);
         vis++;
-        set("h-" + bk.id, head(bk, r));
+        set("h-" + bk.id, head(bk, r, vis));
       }
       set("b-" + bk.id, bk.fold
         ? `<details class="blk-fold"${wasOpen ? " open" : ""}><summary><span class="fo-c">${E("showChart")}</span><span class="fo-o">${E("hideChart")}</span>${icon("chevron")}</summary>${r.body}</details>`
@@ -651,23 +655,35 @@
     requestAnimationFrame(step);
   }
 
+  function langsHTML() {
+    return LANGS.map(([k, lab]) => `<button type="button" data-lang="${k}" aria-pressed="${k === st.lang}">${lab}</button>`).join("") +
+      `<select class="lang-sel" aria-label="${esc(L("langLabel"))}">` + LANGS.map(([k, lab]) => `<option value="${k}"${k === st.lang ? " selected" : ""}>${lab}</option>`).join("") + `</select>`;
+  }
+  function setLang(k) {
+    st.lang = k;
+    store.set("bid-lang", k);
+    writeHash();
+    render();
+  }
   function backLink() {
     const bk = $("back");
     if (bk) {
       bk.href = "../?lang=" + st.lang + "#so-sanh";
       bk.innerHTML = `<span class="back-a" aria-hidden="true">←</span><span class="back-t">${esc(L("back"))}</span>`;
       bk.setAttribute("aria-label", L("back"));
+      bk.title = L("back");
     }
     const br = $("brand");
     if (br) br.href = "../?lang=" + st.lang;
     const sub = $("brandSub");
-    if (sub) sub.textContent = MIB && MIB.ui && MIB.ui.brandSub ? t(MIB.ui.brandSub) : "";
+    if (sub) sub.textContent = L("hdrTitle");
   }
   // No rival data (locked mode, no saved key): send the reader back to the deck to enter the access code
   function lockedView() {
     document.documentElement.lang = HTML_LANG[st.lang];
-    set("langs", LANGS.map(([k, lab]) => `<button type="button" data-lang="${k}" aria-pressed="${k === st.lang}">${lab}</button>`).join(""));
+    set("langs", langsHTML());
     set("pickSlot", "");
+    set("hdrAct", "");
     $("tabs").hidden = true;
     $("toc").hidden = true;
     backLink();
@@ -691,7 +707,7 @@
     cur = st.vs === "overview" ? null : M.brokerById(D, st.vs);
     blocks = cur ? BROKER : OVERVIEW;
     document.title = (cur ? "TMGM vs " + nm(cur) : L("title", { n: D.brokers.length })) + " · Pips&Partners";
-    set("langs", LANGS.map(([k, lab]) => `<button type="button" data-lang="${k}" aria-pressed="${k === st.lang}">${lab}</button>`).join(""));
+    set("langs", langsHTML());
     $("langs").setAttribute("aria-label", L("langLabel"));
     $("tabs").setAttribute("aria-label", L("tabsLabel"));
     $("tabs").hidden = PUBLIC;
@@ -699,6 +715,9 @@
     $("toTop").setAttribute("aria-label", L("toTop"));
     set("pickSlot", pickHTML());
     set("tabsInner", tabsHTML());
+    set("hdrAct", peekBtn("on-hdr"));
+    set("tocPick", pickHTML());
+    set("tocCta", `<button type="button" class="btn" data-go="cta">${E("getSheet")}</button>`);
     $("main").innerHTML = topStrip() + blocks.map((bk) =>
       `<section class="block${bk.hero ? " hero" : ""}${bk.tone ? " tone-" + bk.tone : ""}" id="${bk.id}" data-key="${bk.key}"><div class="wrap">` +
       (bk.hero ? "" : `<div class="sec-head" id="h-${bk.id}"></div>`) + (bk.form ? calcForm() : "") +
@@ -723,8 +742,13 @@
   }
 
   document.addEventListener("click", (ev) => {
-    const el = ev.target.closest("[data-vs],[data-lang],[data-sec],.hp-tab,#reset,#pdf,#copyLink,#peekGo,#peekToggle,#toTop");
+    const el = ev.target.closest("[data-vs],[data-lang],[data-sec],[data-go],.hp-tab,.peek-tg,#reset,#pdf,#copyLink,#peekGo,#toTop");
     if (!el) return;
+    if (el.dataset.go) {
+      const tg = el.dataset.go === "cta" ? document.querySelector("#main .cta") : document.querySelector("#main .block:not(.hero):not([hidden])");
+      if (tg) tg.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: el.dataset.go === "cta" ? "center" : "start" });
+      return;
+    }
     if (el.dataset.sec) {
       ev.preventDefault();
       const sec = $(el.dataset.sec);
@@ -738,21 +762,19 @@
       return;
     }
     if (el.dataset.vs) return go(el.dataset.vs, !el.closest(".vs-card"));
-    if (el.dataset.lang) {
-      st.lang = el.dataset.lang;
-      store.set("bid-lang", st.lang);
-      writeHash();
-      return render();
-    }
+    if (el.dataset.lang) return setLang(el.dataset.lang);
     if (el.id === "reset") { st.inp = { ...D.defaults }; return refresh(); }
     if (el.id === "pdf") return window.print();
     if (el.id === "peekGo") return void tryPeek();
-    if (el.id === "peekToggle") {
+    if (el.classList.contains("peek-tg")) {
       const pop = $("peekPop");
       if (pop) {
         pop.hidden = !pop.hidden;
-        el.setAttribute("aria-expanded", String(!pop.hidden));
-        if (!pop.hidden && $("peekIn")) $("peekIn").focus();
+        document.querySelectorAll(".peek-tg").forEach((x) => x.setAttribute("aria-expanded", String(!pop.hidden)));
+        if (!pop.hidden) {
+          pop.scrollIntoView({ block: "nearest" });
+          if ($("peekIn")) $("peekIn").focus();
+        }
       }
       return;
     }
@@ -771,7 +793,8 @@
     }
   });
   document.addEventListener("change", (ev) => {
-    if (ev.target.id === "pickSel") go(ev.target.value);
+    if (ev.target.classList && ev.target.classList.contains("pick-s")) go(ev.target.value, true);
+    if (ev.target.classList && ev.target.classList.contains("lang-sel")) setLang(ev.target.value);
   });
   window.addEventListener("hashchange", () => { readHash(); render(); });
 
