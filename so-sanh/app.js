@@ -45,7 +45,9 @@
     const lang = h.get("lang") || store.get("bid-lang") || "en";
     st.lang = LOCALE[lang] ? lang : "en";
     const vs = h.get("vs");
-    st.vs = !PUBLIC && vs && M.brokerById(D, vs) ? vs : "overview";
+    // no tab in the link (the deck's "More Detail" button): open the default tab from locked.js (data.bidding.defaultTab)
+    const dflt = D.defaultTab && M.brokerById(D, D.defaultTab) ? D.defaultTab : "overview";
+    st.vs = PUBLIC ? "overview" : vs === "overview" ? "overview" : vs && M.brokerById(D, vs) ? vs : dflt;
   }
   const writeHash = () => history.replaceState(null, "", location.pathname + location.search + "#vs=" + st.vs + "&lang=" + st.lang);
 
@@ -655,6 +657,7 @@
     D.brokers = d.bidding.brokers;
     D.mibTiers = (d.mibTiers || []).map((x) => ({ deposit: x.deposit, lots: x.lots, mib: x.mib }));
     D.ibTiers = d.ibTiers || [];
+    D.defaultTab = d.bidding.defaultTab || "";
     return true;
   }
   async function boot() {
