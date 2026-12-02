@@ -13,7 +13,9 @@
   const PUBLIC = new URLSearchParams(location.search).get("mode") === "public";
   const MIB = window.MIB || null, P = (MIB && MIB.presenter) || {};
   const PEEK_HASH = (MIB && MIB.meta && MIB.meta.peekCode) || "";
-  const st = { lang: "en", vs: "overview", inp: { ...D.defaults }, ready: false, peek: false };
+  const st = { lang: "en", vs: "overview", inp: { ...D.defaults }, ready: false, peek: false, hp: 0, key: "top", calcOpen: null };
+  const isDesk = () => !!(window.matchMedia && window.matchMedia("(min-width: 761px)").matches);
+  const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   // ---------- text and numbers ----------
   const t = (o) => (o && typeof o === "object" ? o[st.lang] || o.en : o);
@@ -57,13 +59,18 @@
   const panel = (title, body, cls) => `<div class="panel${cls ? " " + cls : ""}">${title ? `<h3>${esc(title)}</h3>` : ""}${body}</div>`;
   const kpi = (label, value, sub, cls) => `<div class="kpi${cls ? " " + cls : ""}"><div class="k-l">${esc(label)}</div><div class="k-v">${value}</div>${sub ? `<div class="k-d">${esc(sub)}</div>` : ""}</div>`;
 
+  function calcSum() { return L("calcSum", { fx: usd(st.inp.lotsFx), gold: usd(st.inp.lotsGold) }); }
   function calcForm() {
     const f = (k, v) => (k === "share" ? v + "%" : usd(v));
-    return `<form class="calc" id="calc" onsubmit="return false">` + Object.keys(D.sliders).map((k) => {
-      const s = D.sliders[k];
+    const open = st.calcOpen == null ? isDesk() : st.calcOpen;
+    const fields = Object.keys(D.sliders).map((k) => {
+      const sl = D.sliders[k];
       return `<label class="fld"><span class="fld-l">${E(k)} <output id="o-${k}">${f(k, st.inp[k])}</output></span>` +
-        `<input type="range" name="${k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${st.inp[k]}"></label>`;
-    }).join("") + `<button type="button" class="btn ghost" id="reset">${E("reset")}</button></form>`;
+        `<input type="range" name="${k}" min="${sl.min}" max="${sl.max}" step="${sl.step}" value="${st.inp[k]}"></label>`;
+    }).join("");
+    return `<details class="calc-fold" id="calcFold"${open ? " open" : ""}><summary><span class="cf-l">${icon("edit")}${E("calcEdit")}</span>` +
+      `<span class="cf-v" id="calcSum">${esc(calcSum())}</span></summary>` +
+      `<form class="calc" id="calc" onsubmit="return false">${fields}<button type="button" class="btn ghost" id="reset">${E("reset")}</button></form></details>`;
   }
   function syncOutputs() {
     for (const k of Object.keys(D.sliders)) {
@@ -71,6 +78,8 @@
       if (o) o.textContent = k === "share" ? st.inp[k] + "%" : usd(st.inp[k]);
       if (i && Number(i.value) !== st.inp[k]) i.value = st.inp[k];
     }
+    const cs = $("calcSum");
+    if (cs) cs.textContent = calcSum();
   }
 
   // Reply: message the BDM (WhatsApp / Telegram from the deck's presenter); never a call.
@@ -91,7 +100,8 @@
     return `<details class="conds"><summary>${E("conds")}</summary><ul>` +
       list.map((s) => `<li>${esc(s)}</li>`).join("") + `</ul></details>`;
   }
-  const generalConds = () => D.ui.condGeneral.map((x) => fill(t(x), { date: D.updated })).concat(masked() ? [] : [t(D.ui.condMib)]);
+  const generalConds = () => D.ui.condGeneral.map((x) => fill(t(x), { date: D.updated }))
+    .concat(masked() ? [] : [t(D.ui.condMib)], M.competitionActive(D, today) ? D.ui.cConds.map((x) => t(x)) : []);
 
   // Short texts for the extras. b = null → TMGM (time-limited items checked against today). Returns { lv, text }.
   function feature(key, b) {
@@ -169,11 +179,12 @@
 
   function incomeChart(rivals, c, best) {
     const x = lots();
-    const series = rivals.map((b, i) => ({ cls: b === best ? "rv" : "rvx", pts: c.rv[i] }))
+    const series = rivals.map((b, i) => ({ cls: b === best ? "rv" : "rvx", name: b === best ? nm(best) : "", pts: c.rv[i] }))
       .sort((p, q) => (p.cls === "rv") - (q.cls === "rv"))
-      .concat([{ cls: "tm", pts: c.tm }]);
+      .concat([{ cls: "tm", name: "TMGM", area: true, pts: c.tm }]);
     return CH.lines(series, {
-      fmtX: (v) => n(v), fmtY: (v) => (masked() ? "" : usd(v)), hereX: x <= D.curveMax ? x : null, hereText: L("here", { x: n(x) }),
+      fmtX: (v) => n(v), fmtY: (v) => (masked() ? "" : usd(v)), yTitle: masked() ? L("axisHidden") : L("axisUsd"),
+      hereX: x <= D.curveMax ? x : null, hereText: L("here", { x: n(x) }),
       marks: c.winsFrom > 0 ? [{ x: c.winsFrom, text: n(c.winsFrom), cls: "mk" }] : [], title: L("o4Note"),
     });
   }
@@ -192,8 +203,7 @@
       kpi(L("cStd"), usd(c.stdFirst) + ` <span>USD</span>`, L("cStdD", { n: c.stdGroups, sea: c.depSea })) +
       kpi(L("cWeekly"), usd(c.weekly) + ` <span>USD</span>`, L("cWeeklyD", { n: c.weeklyWinners })) +
       kpi(L("cMonthly"), usd(c.monthly) + ` <span>USD</span>`, L("cMonthlyD")) + `</div>`;
-    return panel("", big + strip + `<p class="fine">${E("cDeposit", { sea: c.depSea, dep: c.dep })}</p>` + rival, "contest") + tiles +
-      conds(D.ui.cConds.map((x) => t(x)));
+    return panel("", big + strip + `<p class="fine">${E("cDeposit", { sea: c.depSea, dep: c.dep })}</p>` + rival, "contest" + (b ? " compact" : "")) + tiles;
   }
   function contestBlock(b) {
     if (!M.competitionActive(D, today)) return null;
@@ -241,7 +251,7 @@
       CH.timeline(pay, { title: L("o6Title") }) + `<p class="fine">${E("o6Note")}</p>`) : "";
     return {
       title: L("o5Title", { a: pc.a, b: pc.b }), note: L("o5Note"),
-      body: CH.heat(cols, rows, LEVELS()) + (bars || strip ? `<div class="grid2 mt">${bars}${strip}</div>` : ""),
+      body: CH.heat(cols, rows, LEVELS()) + CH.heatPick(cols, rows, LEVELS(), { tmCol: true, sel: st.hp, pickLabel: L("pickBroker") }) + (bars || strip ? `<div class="grid2 mt">${bars}${strip}</div>` : ""),
     };
   }
 
@@ -263,8 +273,9 @@
     const all = D.brokers.map((b) => M.accountPairs(D, b, st.inp, today));
     const pairsN = all.flat().filter((p) => p.show && !p.only).length;
     const rows = D.accounts.map((a, i) => ({ label: a.name + " · " + L(KIND[a.kind]), cells: all.map((ps) => pairCell(ps[i])) }));
+    const pcols = D.brokers.map((b) => ({ label: nmEst(b) }));
     const table = panel(L("pairsTitle"), `<p class="pairs-sum">${E("pairsSum", { n: pairsN })}</p>` +
-      CH.heat(D.brokers.map((b) => ({ label: nmEst(b) })), rows, LEVELS()) + `<p class="fine">${E("rebFine")}</p>`, "mt");
+      CH.heat(pcols, rows, LEVELS()) + CH.heatPick(pcols, rows, LEVELS(), { tmCol: false, sel: st.hp, pickLabel: L("pickBroker") }) + `<p class="fine">${E("rebFine")}</p>`, "mt");
     return {
       title: L("o2Title", { v: n(M.tmAcc(D)[pick.k], 1), r: 1, n: pick.r.n }),
       note: L("o2Note") + (D.brokers.some((b) => b.est) ? " * " + L("est") + "." : ""),
@@ -297,7 +308,7 @@
     const title = c.winsFrom === 0 ? L("o4All") : c.winsFrom != null ? L("o4From", { x: n(c.winsFrom) }) : L("o4None");
     return {
       title, note: L("o4Note"),
-      body: panel("", CH.legend([{ cls: "tm", label: "TMGM" }, { cls: "rv", label: nm(best) }, { cls: "rvx", label: L("others") }]) + incomeChart(D.brokers, c, best)),
+      body: panel("", CH.legend([{ cls: "rvx", label: L("others") }]) + incomeChart(D.brokers, c, best)),
     };
   }
 
@@ -372,6 +383,7 @@
       cells: [["fx", p.fxWin], ["gold", p.goldWin]].map(([k, w]) => ({
         show: p.only || w, mask: hide(p), tm: p.tm[k], rv: p.only ? null : p.rv[k],
         tmText: hide(p) ? "" : n(p.tm[k], 1), rvText: p.only ? "" : n(p.rv[k], 1), max: mx[k],
+        delta: !p.only && w && !hide(p) && p.rv[k] > 0 ? pctS(((p.tm[k] - p.rv[k]) / p.rv[k]) * 100) : "",
       })),
     }));
     const title = pairsN ? L("rebTitle", { rival: nm(b), n: pairsN }) + (onlyN ? " " + L("rebOnly", { m: onlyN }) : "") : L("rebOnlyAlone", { m: onlyN });
@@ -403,7 +415,7 @@
     return {
       title, note: L("b3Note"),
       body: `<div class="grid2 mix">` +
-        panel("", CH.legend([{ cls: "tm", label: "TMGM" }, { cls: "rv", label: nm(b) }]) + incomeChart([b], c, b)) +
+        panel("", incomeChart([b], c, b)) +
         panel(L("incomeNow"), now) +
         `</div>`,
     };
@@ -475,24 +487,25 @@
 
   // ---------- page ----------
   // Rewards first (v3): promotions, then the trading competition, then rebates by account type.
+  // key = same section on every tab (kept when you switch broker); toc = label in the section nav; fold = chart behind a toggle on phones.
   const OVERVIEW = [
-    { id: "o1", hero: true, fill: oHero },
-    { id: "o2", icon: "gift", fill: oPromo },
-    { id: "o3", icon: "trophy", fill: () => contestBlock(null) },
-    { id: "o4", icon: "coins", fill: oRebate },
-    { id: "o5", icon: "coins", fill: oShare },
-    { id: "o6", icon: "chart", form: true, fill: oIncome },
-    { id: "o7", icon: "arrow", fill: o7 },
+    { id: "o1", key: "top", hero: true, fill: oHero },
+    { id: "o2", key: "promo", toc: "tocPromo", icon: "gift", fill: oPromo },
+    { id: "o3", key: "contest", toc: "tocContest", icon: "trophy", fill: () => contestBlock(null) },
+    { id: "o4", key: "reb", toc: "tocReb", icon: "coins", fill: oRebate },
+    { id: "o5", key: "share", toc: "tocShare", icon: "coins", fill: oShare },
+    { id: "o6", key: "income", toc: "tocIncome", icon: "chart", form: true, fill: oIncome },
+    { id: "o7", key: "brokers", toc: "tocBrokers", icon: "arrow", fill: o7 },
   ];
   const BROKER = [
-    { id: "b1", hero: true, fill: bHero },
-    { id: "b2", icon: "gift", fill: bPromo },
-    { id: "b3", icon: "trophy", fill: contestBlock },
-    { id: "b4", icon: "coins", fill: bRebate },
-    { id: "b5", icon: "chart", form: true, fill: bIncome },
-    { id: "b6", icon: "hourglass", fill: bLong },
-    { id: "b7", icon: "user", fill: bClients },
-    { id: "b8", icon: "star", fill: bScore },
+    { id: "b1", key: "top", hero: true, fill: bHero },
+    { id: "b2", key: "promo", toc: "tocPromo", icon: "gift", fill: bPromo },
+    { id: "b3", key: "contest", toc: "tocContest", icon: "trophy", tight: true, fill: contestBlock },
+    { id: "b4", key: "reb", toc: "tocReb", icon: "coins", fill: bRebate },
+    { id: "b5", key: "income", toc: "tocIncome", icon: "chart", form: true, fill: bIncome },
+    { id: "b6", key: "long", toc: "tocLong", icon: "hourglass", fold: true, fill: bLong },
+    { id: "b7", key: "clients", toc: "tocClients", icon: "user", fold: true, fill: bClients },
+    { id: "b8", key: "score", toc: "tocScore", icon: "star", fill: bScore },
   ];
   let blocks = OVERVIEW, cur = null;
 
@@ -503,7 +516,7 @@
     const form = PEEK_HASH ? `<form class="peek-form" onsubmit="return false"><label class="sr" for="peekIn">${E("peekLabel")}</label>` +
       `<input id="peekIn" type="text" autocomplete="off" spellcheck="false" maxlength="20" placeholder="${esc(L("peekPlaceholder"))}">` +
       `<button type="submit" class="btn" id="peekGo">${E("peekSubmit")}</button></form>` : "";
-    return `<div class="peek-bar"><div class="wrap"><p class="peek-t">${icon("shield")}<span><b>${E("peekTitle")}</b> ${E("peekText")}</span></p>` +
+    return `<div class="peek-bar" id="peekPop" hidden><div class="wrap"><p class="peek-t">${icon("shield")}<span><b>${E("peekTitle")}</b> ${E("peekText")}</span></p>` +
       `<div class="peek-act">${form}${wa}</div><p class="peek-msg" id="peekMsg" role="alert"></p></div></div>`;
   }
   async function tryPeek() {
@@ -523,19 +536,75 @@
     render();
   }
 
-  function ecnBar() {
-    if (!M.ecnActive(D, today)) return "";
-    return `<div class="ecn-bar"><div class="wrap">${icon("zap")}<span>${E("ecnBanner")}</span><b>${E("daysLeft", { d: M.ecnDaysLeft(D, today) })}</b></div></div>`;
+  // One thin row: Q4 countdown and a "figures hidden" button that opens the code form
+  function topStrip() {
+    const days = M.ecnDaysLeft(D, today);
+    const q4 = M.ecnActive(D, today) ? `<span class="chip chip--warn" title="${E("ecnBanner")}">${icon("zap")}<span>${E("q4Tag", { d: days })}</span></span>` : "";
+    const pk = masked() ? `<button type="button" class="chip chip--acc" id="peekToggle" aria-expanded="false" aria-controls="peekPop">${icon("shield")}<span>${E("peekChip")}</span>${icon("chevron")}</button>` : "";
+    if (!q4 && !pk) return "";
+    return `<div class="strip"><div class="wrap strip-in">${q4}${pk}</div>${masked() ? peekBar() : ""}</div>`;
   }
 
+  // Previous / next broker at the end of a broker tab
+  function pager() {
+    if (PUBLIC || !cur) return "";
+    const list = [{ id: "overview", name: L("tabOverview") }].concat(D.brokers.map((b) => ({ id: b.id, name: nmEst(b) })));
+    const i = list.findIndex((x) => x.id === cur.id), prev = list[i - 1], next = list[i + 1];
+    const btn = (x, dir) => (x ? `<button type="button" class="pg pg--${dir}" data-vs="${x.id}">${dir === "prev" ? icon("left") : ""}<span><small>${E(dir === "prev" ? "pagerPrev" : "pagerNext")}</small><b>${esc(x.name)}</b></span>${dir === "next" ? icon("right") : ""}</button>` : "<span></span>");
+    return `<div class="wrap pager-wrap"><nav class="pager" aria-label="${esc(L("tabsLabel"))}">${btn(prev, "prev")}${btn(next, "next")}</nav></div>`;
+  }
+
+  const brokerItems = () => [["overview", L("tabOverview"), ""]].concat(D.brokers.map((b) => [b.id, nmEst(b), pctS(M.rebateMonth(D, b, st.inp).pct)]));
+  // Chosen broker as a select (phones: shown in the header row)
+  function pickHTML() {
+    if (PUBLIC) return "";
+    return `<label class="pick-sel"><span class="sr">${E("pickBroker")}</span><select id="pickSel">` +
+      brokerItems().map(([id, lab, p]) => `<option value="${id}"${id === st.vs ? " selected" : ""}>${esc(lab)}${p ? " · " + p : ""}</option>`).join("") + `</select></label>`;
+  }
   function tabsHTML() {
     if (PUBLIC) return "";
-    const items = [["overview", L("tabOverview"), ""]].concat(D.brokers.map((b) => [b.id, nmEst(b), pctS(M.rebateMonth(D, b, st.inp).pct)]));
-    return `<div class="tab-list" role="tablist">` + items.map(([id, lab, p]) =>
-      `<button type="button" role="tab" data-vs="${id}" aria-selected="${id === st.vs}"><span class="t-n">${esc(lab)}</span>${p ? `<span class="t-p" data-p="${id}">${p}</span>` : ""}</button>`).join("") + `</div>` +
-      `<label class="pick-sel"><span class="sr">${E("pickBroker")}</span><select id="pickSel">` +
-      items.map(([id, lab, p]) => `<option value="${id}"${id === st.vs ? " selected" : ""}>${esc(lab)}${p ? " · " + p : ""}</option>`).join("") + `</select></label>`;
+    return `<div class="tab-list" role="tablist">` + brokerItems().map(([id, lab, p]) =>
+      `<button type="button" role="tab" data-vs="${id}" aria-selected="${id === st.vs}"><span class="t-n">${esc(lab)}</span>${p ? `<span class="t-p" data-p="${id}">${p}</span>` : ""}</button>`).join("") + `</div>`;
   }
+
+  // Section nav under the header: only blocks that are shown; the one in view is highlighted
+  // Only the section nav stays stuck: the logo row and the broker tabs scroll away (header top = minus their height)
+  const tocH = () => ($("toc").hidden ? 0 : $("toc").offsetHeight);
+  function setHdrVar() {
+    const root = document.documentElement.style;
+    root.setProperty("--hdr", tocH() + "px");
+    root.setProperty("--hdr-top", $("hdr").offsetHeight - tocH() + "px");
+  }
+  function updateToc() {
+    const toc = $("toc"), box = $("tocIn");
+    const items = blocks.filter((bk) => !bk.hero && bk.toc && $(bk.id) && !$(bk.id).hidden);
+    toc.hidden = !items.length;
+    const html = items.map((bk) => `<a href="#${bk.id}" data-sec="${bk.id}">${esc(L(bk.toc))}</a>`).join("");
+    if (box.dataset.h !== html) { box.innerHTML = html; box.dataset.h = html; st.tocOn = null; }
+    setHdrVar();
+    spy();
+  }
+  function spy() {
+    if (!st.ready) return;
+    const top = tocH() + 40;
+    let act = null;
+    for (const bk of blocks) {
+      const sec = $(bk.id);
+      if (!sec || sec.hidden || bk.hero) continue;
+      if (sec.getBoundingClientRect().top <= top) act = bk;
+    }
+    st.key = act ? act.key : "top";
+    const box = $("tocIn");
+    box.querySelectorAll("a").forEach((a) => {
+      const on = !!act && a.dataset.sec === act.id;
+      a.classList.toggle("on", on);
+      if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+    const on = box.querySelector("a.on");
+    if (on && st.tocOn !== on.dataset.sec) { st.tocOn = on.dataset.sec; box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; }
+    $("toTop").hidden = window.scrollY < window.innerHeight * 1.5;
+  }
+
   function updateBadges() {
     for (const b of D.brokers) {
       const el = document.querySelector(`[data-p="${b.id}"]`);
@@ -545,22 +614,29 @@
 
   function refresh() {
     const open = [...document.querySelectorAll("details.conds")].map((d) => d.open);
+    const desk = isDesk();
     let vis = 0;
     for (const bk of blocks) {
       const sec = $(bk.id);
+      const prev = sec.querySelector("details.blk-fold");
+      const wasOpen = prev ? prev.open : desk;
       const r = bk.fill(cur);
       sec.hidden = !r;
       if (!r) continue;
+      sec.classList.toggle("tight", !!bk.tight);
       if (!bk.hero) {
         sec.classList.toggle("alt", vis % 2 === 0);
         vis++;
         set("h-" + bk.id, head(bk, r));
       }
-      set("b-" + bk.id, r.body);
+      set("b-" + bk.id, bk.fold
+        ? `<details class="blk-fold"${wasOpen ? " open" : ""}><summary><span>${E("showChart")}</span>${icon("chevron")}</summary>${r.body}</details>`
+        : r.body);
     }
     document.querySelectorAll("details.conds").forEach((d, i) => { d.open = !!open[i]; });
     updateBadges();
     syncOutputs();
+    updateToc();
   }
 
   function countUp() {
@@ -576,17 +652,35 @@
 
   function backLink() {
     const bk = $("back");
-    if (bk) { bk.href = "../?lang=" + st.lang + "#so-sanh"; bk.textContent = "← " + L("back"); }
+    if (bk) {
+      bk.href = "../?lang=" + st.lang + "#so-sanh";
+      bk.innerHTML = `<span class="back-a" aria-hidden="true">←</span><span class="back-t">${esc(L("back"))}</span>`;
+      bk.setAttribute("aria-label", L("back"));
+    }
+    const br = $("brand");
+    if (br) br.href = "../?lang=" + st.lang;
+    const sub = $("brandSub");
+    if (sub) sub.textContent = MIB && MIB.ui && MIB.ui.brandSub ? t(MIB.ui.brandSub) : "";
   }
   // No rival data (locked mode, no saved key): send the reader back to the deck to enter the access code
   function lockedView() {
     document.documentElement.lang = HTML_LANG[st.lang];
     set("langs", LANGS.map(([k, lab]) => `<button type="button" data-lang="${k}" aria-pressed="${k === st.lang}">${lab}</button>`).join(""));
+    set("pickSlot", "");
     $("tabs").hidden = true;
+    $("toc").hidden = true;
     backLink();
     $("main").innerHTML = `<section class="block hero"><div class="wrap"><div class="lock-card">${icon("shield")}<h1>${E("lockedTitle")}</h1>` +
       `<p class="sub">${E("lockedText")}</p><a class="btn" href="../?lang=${st.lang}#so-sanh">← ${E("back")}</a></div></div></section>`;
     $("disclaimer").textContent = L("disclaimer");
+  }
+
+  // bars grow in once when a page is drawn (not on every slider move); off for reduced motion in the CSS
+  function animate() {
+    const m = $("main");
+    m.classList.add("anim");
+    clearTimeout(st.animT);
+    st.animT = setTimeout(() => m.classList.remove("anim"), 900);
   }
 
   function render() {
@@ -600,29 +694,49 @@
     $("langs").setAttribute("aria-label", L("langLabel"));
     $("tabs").setAttribute("aria-label", L("tabsLabel"));
     $("tabs").hidden = PUBLIC;
+    $("toc").setAttribute("aria-label", L("tocLabel"));
+    $("toTop").setAttribute("aria-label", L("toTop"));
+    set("pickSlot", pickHTML());
     set("tabsInner", tabsHTML());
-    $("main").innerHTML = ecnBar() + peekBar() + blocks.map((bk) =>
-      `<section class="block${bk.hero ? " hero" : ""}" id="${bk.id}"><div class="wrap">` +
+    $("main").innerHTML = topStrip() + blocks.map((bk) =>
+      `<section class="block${bk.hero ? " hero" : ""}" id="${bk.id}" data-key="${bk.key}"><div class="wrap">` +
       (bk.hero ? "" : `<div class="sec-head" id="h-${bk.id}"></div>`) + (bk.form ? calcForm() : "") +
-      `<div id="b-${bk.id}"></div></div></section>`).join("");
+      `<div id="b-${bk.id}"></div></div></section>`).join("") + pager();
     $("disclaimer").textContent = L("disclaimer");
     refresh();
     countUp();
+    animate();
     const tab = document.querySelector('.tab-list [aria-selected="true"]');
     if (tab && tab.scrollIntoView) tab.scrollIntoView({ block: "nearest", inline: "center" });
   }
 
-  function go(vs) {
+  // keep = stay on the same section (Rewards, Rebate…) when you switch broker
+  function go(vs, keep) {
+    const key = keep ? st.key : "top";
     st.vs = vs;
     writeHash();
     render();
-    window.scrollTo({ top: 0 });
+    const target = key !== "top" ? document.querySelector(`#main section[data-key="${key}"]:not([hidden])`) : null;
+    if (target) target.scrollIntoView({ behavior: "instant", block: "start" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   document.addEventListener("click", (ev) => {
-    const el = ev.target.closest("[data-vs],[data-lang],#reset,#pdf,#copyLink,#peekGo");
+    const el = ev.target.closest("[data-vs],[data-lang],[data-sec],.hp-tab,#reset,#pdf,#copyLink,#peekGo,#peekToggle,#toTop");
     if (!el) return;
-    if (el.dataset.vs) return go(el.dataset.vs);
+    if (el.dataset.sec) {
+      ev.preventDefault();
+      const sec = $(el.dataset.sec);
+      if (sec) sec.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+      return;
+    }
+    if (el.classList.contains("hp-tab")) {
+      st.hp = Number(el.dataset.hp);
+      document.querySelectorAll(".hp-tab").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.hp) === st.hp)));
+      document.querySelectorAll(".hp-pane").forEach((p) => { p.hidden = Number(p.dataset.hp) !== st.hp; });
+      return;
+    }
+    if (el.dataset.vs) return go(el.dataset.vs, !el.closest(".vs-card"));
     if (el.dataset.lang) {
       st.lang = el.dataset.lang;
       store.set("bid-lang", st.lang);
@@ -632,6 +746,16 @@
     if (el.id === "reset") { st.inp = { ...D.defaults }; return refresh(); }
     if (el.id === "pdf") return window.print();
     if (el.id === "peekGo") return void tryPeek();
+    if (el.id === "peekToggle") {
+      const pop = $("peekPop");
+      if (pop) {
+        pop.hidden = !pop.hidden;
+        el.setAttribute("aria-expanded", String(!pop.hidden));
+        if (!pop.hidden && $("peekIn")) $("peekIn").focus();
+      }
+      return;
+    }
+    if (el.id === "toTop") return void window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
     if (el.id === "copyLink") {
       const lab = el.querySelector("span");
       const done = () => { lab.textContent = L("copied"); setTimeout(() => { lab.textContent = L("copyLink"); }, 1600); };
@@ -649,6 +773,31 @@
     if (ev.target.id === "pickSel") go(ev.target.value);
   });
   window.addEventListener("hashchange", () => { readHash(); render(); });
+
+  let scrollTick = false;
+  window.addEventListener("scroll", () => {
+    if (scrollTick) return;
+    scrollTick = true;
+    requestAnimationFrame(() => { scrollTick = false; spy(); });
+  }, { passive: true });
+  let wasDesk = isDesk();
+  window.addEventListener("resize", () => {
+    if (!st.ready) return;
+    setHdrVar();
+    spy();
+    const d = isDesk();
+    // phone -> desktop: folded charts and sliders would stay hidden, so open them
+    if (d && !wasDesk) document.querySelectorAll("details.blk-fold, details.calc-fold").forEach((x) => { x.open = true; });
+    wasDesk = d;
+  });
+  document.addEventListener("toggle", (ev) => { if (ev.target && ev.target.id === "calcFold") st.calcOpen = ev.target.open; }, true);
+  // print / PDF: show everything that is folded, then put it back
+  let printState = [];
+  window.addEventListener("beforeprint", () => {
+    printState = [...document.querySelectorAll("details")].map((x) => [x, x.open]);
+    printState.forEach(([x]) => { x.open = true; });
+  });
+  window.addEventListener("afterprint", () => { printState.forEach(([x, o]) => { x.open = o; }); printState = []; });
 
   // Rival data and reward tiers from the deck's locked.js
   function applyPayload(p) {

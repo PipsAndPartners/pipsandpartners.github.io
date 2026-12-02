@@ -78,7 +78,8 @@
 
   // Line chart. series: [{ name, cls, pts: [[x, y]] }]; o: { fmtX, fmtY, xTicks, markX, markText, hereX, hereText, title }.
   function lines(series, o = {}) {
-    const W = 720, H = 300, P = { l: 72, r: 20, t: 20, b: 44 };
+    const named = series.some((s) => s.name);
+    const W = 720, H = 300, P = { l: 72, r: named ? 120 : 20, t: o.yTitle ? 32 : 20, b: 44 };
     const xMax = Math.max(1, ...series[0].pts.map((p) => p[0]));
     const yMax = niceMax(Math.max(1, ...series.flatMap((s) => s.pts.map((p) => p[1]))));
     const X = (x) => P.l + (x / xMax) * (W - P.l - P.r), Y = (y) => H - P.b - (y / yMax) * (H - P.t - P.b);
@@ -89,6 +90,7 @@
       g += `<line class="grid" x1="${P.l}" x2="${W - P.r}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}"></line>` +
         `<text class="ax ay" x="${P.l - 10}" y="${(Y(y) + 5).toFixed(1)}">${esc(fy(y))}</text>`;
     }
+    if (o.yTitle) g += `<text class="ax ayt" x="6" y="16">${esc(o.yTitle)}</text>`;
     for (const x of o.xTicks || [0, 1, 2, 3, 4, 5].map((i) => (xMax * i) / 5)) {
       g += `<text class="ax axx" x="${X(x).toFixed(1)}" y="${H - P.b + 26}">${esc(fx(x))}</text>`;
     }
@@ -102,11 +104,23 @@
     const paths = series.map((s) =>
       `<polyline class="ln ${s.cls}" fill="none" points="${s.pts.map((p) => X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" ")}"></polyline>`
     ).join("");
+    // area under a series (s.area) is drawn first so the lines stay on top
+    const areas = series.filter((s) => s.area).map((s) => {
+      const a = s.pts[0], z = s.pts[s.pts.length - 1];
+      return `<polygon class="ar ${s.cls}" points="${s.pts.map((p) => X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" ")} ${X(z[0]).toFixed(1)},${Y(0).toFixed(1)} ${X(a[0]).toFixed(1)},${Y(0).toFixed(1)}"></polygon>`;
+    }).join("");
+    // names at the end of a line, pushed apart so two names never overlap
+    const tags = series.filter((s) => s.name).map((s) => ({ s, y: Y(s.pts[s.pts.length - 1][1]) })).sort((p, q) => p.y - q.y);
+    for (let i = 1; i < tags.length; i++) if (tags[i].y - tags[i - 1].y < 16) tags[i].y = tags[i - 1].y + 16;
+    const names = tags.map(({ s, y }) => {
+      const z = s.pts[s.pts.length - 1], nm = s.name.length > 11 ? s.name.slice(0, 10) + "…" : s.name;
+      return `<text class="ln-name ${s.cls.split(" ")[0]}-n" x="${(X(z[0]) + 8).toFixed(1)}" y="${(y + 4).toFixed(1)}">${esc(nm)}</text>`;
+    }).join("");
     const marks = (o.marks || []).slice();
     if (o.markX != null) marks.push({ x: o.markX, text: o.markText, cls: "mk" });
     if (o.hereX != null) marks.push({ x: o.hereX, text: o.hereText, cls: "here" });
     return `<svg class="lines" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title || "")}">${g}` +
-      marks.map((m, i) => mark(m.x, m.cls, m.text, 14 + i * 20)).join("") + paths + `</svg>`;
+      areas + marks.map((m, i) => mark(m.x, m.cls, m.text, 14 + i * 20)).join("") + paths + names + `</svg>`;
   }
 
   // Comparison table with a level colour per cell (the text always states the fact).
@@ -145,13 +159,30 @@
   // Account ladder: one row per account type, TMGM account vs the rival's, a pair of small bars per symbol.
   // rows: [{ kind, tm, tags: [{ cls, text }], rv (name, or null = rival has none), cells: [{ show, tm, rv, tmText, rvText, max }] }]
   // o: { kindHead, rvHead, cols: [label per cell], noneText, title }. A cell that is not shown prints "—".
+  // The same table as cards for phones: buttons choose a broker, each row shows TMGM and that broker.
+  // cols / rows / levels as in heat(); o.tmCol = cols[0] is TMGM; o.sel = chosen broker; o.pickLabel = aria-label of the buttons.
+  // Every broker's pane is in the HTML (hidden but the chosen one) so the page can switch without re-rendering.
+  function heatPick(cols, rows, levels, o = {}) {
+    const first = o.tmCol ? 1 : 0;
+    const rivals = cols.slice(first).map((col, i) => ({ col, j: first + i }));
+    const sel = Math.min(Math.max(0, o.sel || 0), rivals.length - 1);
+    const cell = (c) => `<span class="hp-c lv-${c.lv}">${esc(c.text)}<span class="sr"> (${esc(levels[c.lv])})</span></span>`;
+    const tabs = `<div class="hp-tabs" role="group" aria-label="${esc(o.pickLabel || "")}">` + rivals.map((r, i) =>
+      `<button type="button" class="hp-tab" data-hp="${i}" aria-pressed="${i === sel}">${esc(r.col.label)}</button>`).join("") + `</div>`;
+    const panes = rivals.map((r, i) => `<div class="hp-pane" data-hp="${i}"${i === sel ? "" : " hidden"}>` +
+      (o.tmCol ? `<div class="hp-r hp-h" aria-hidden="true"><b class="tm">TMGM</b><b>${esc(r.col.label)}</b></div>` : "") +
+      rows.map((row) => `<div class="hp-r${o.tmCol ? "" : " one"}"><span class="hp-l">${esc(row.label)}</span>${o.tmCol ? cell(row.cells[0]) : ""}${cell(row.cells[r.j])}</div>`).join("") +
+      `</div>`).join("");
+    return `<div class="hp">${tabs}${panes}</div>`;
+  }
+
   function ladder(rows, o = {}) {
     const cols = o.cols || [];
     const cell = (c, i) => {
       if (!c.show) return `<span class="ld-c ld-na" data-l="${esc(cols[i] || "")}">—</span>`;
-      const bar = (cls, v, txt) => `<span class="ld-bar ${cls}"><span class="ld-f" style="width:${pct(v, c.max)}%"></span><b>${esc(txt)}</b></span>`;
+      const bar = (cls, v, txt, extra = "") => `<span class="ld-bar ${cls}"><span class="ld-f" style="width:${pct(v, c.max)}%"></span><b>${esc(txt)}${extra}</b></span>`;
       // hidden figure: full-length bar, blurred placeholder
-      const tm = c.mask ? `<span class="ld-bar tm masked"><span class="ld-f" style="width:100.00%"></span><b>${MASK}</b></span>` : bar("tm", c.tm, c.tmText);
+      const tm = c.mask ? `<span class="ld-bar tm masked"><span class="ld-f" style="width:100.00%"></span><b>${MASK}</b></span>` : bar("tm", c.tm, c.tmText, c.delta ? `<i class="ld-d">${esc(c.delta)}</i>` : "");
       return `<span class="ld-c" data-l="${esc(cols[i] || "")}">${tm}${c.rv == null ? "" : bar("rv", c.rv, c.rvText)}</span>`;
     };
     const head = `<div class="ld-row ld-h" aria-hidden="true"><span>${esc(o.kindHead || "")}</span><span>TMGM</span><span>${esc(o.rvHead || "")}</span>` +
@@ -177,7 +208,7 @@
       `<ol class="sp-k">${(o.marks || []).map((m) => `<li>${esc(m.text)}</li>`).join("")}</ol></div>`;
   }
 
-  const api = { esc, hbars, diverge, stacked, legend, donut, lines, heat, niceMax, dots, coins, timeline, ladder, span };
+  const api = { esc, hbars, diverge, stacked, legend, donut, lines, heat, heatPick, niceMax, dots, coins, timeline, ladder, span };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Charts = api;
 })(this);
