@@ -116,6 +116,36 @@ test("v5: notes left the blocks and live in the one conditions list", () => {
   assert.ok(D.ui.condGeneral.some((x) => /10\/2026/.test(x.vi)) && D.ui.condGeneral.some((x) => /Spread/.test(x.vi)));
 });
 
+test("v6: header is two rows, the section bar sits outside it, no separate strip", () => {
+  const html = fs.readFileSync(here("index.html"), "utf8");
+  const header = html.slice(html.indexOf('<header class="nav"'), html.indexOf("</header>"));
+  assert.ok(!header.includes('id="toc"'), "section bar must be outside the header (it is fixed)");
+  assert.ok(html.indexOf('id="toc"') > html.indexOf("</header>"));
+  assert.equal((header.match(/<nav /g) || []).length, 1, "only the broker tabs inside the header");
+  const src = fs.readFileSync(here("app.js"), "utf8");
+  assert.ok(!src.includes('class="strip"'), "the strip row is gone");
+  assert.ok(src.includes('$("toc").classList.toggle("show"'), "the bar slides in after the banner");
+});
+
+test("v6: blocks are cards with a numbered label, no colour bars", () => {
+  const src = fs.readFileSync(here("app.js"), "utf8");
+  assert.ok(src.includes('class="sec-eb"') && !src.includes('class="h-ic"'));
+  const css = fs.readFileSync(here("style.css"), "utf8");
+  const v6 = css.slice(css.indexOf("/* ======================= v6"));
+  assert.ok(v6.includes('.block[class*="tone-"] { border-top: 0; }'));
+  assert.ok(/\.block:not\(\.hero\) \{[^}]*border-radius: 24px/.test(v6));
+});
+
+test("v6: banner is TMGM vs the broker on navy, texts in 3 languages and short", () => {
+  const src = fs.readFileSync(here("app.js"), "utf8");
+  assert.ok(src.includes("logo-tmgm-white.webp") && src.includes('class="vs">VS<'));
+  for (const k of ["hdrTitle", "banKick", "banTitle", "amt", "banPct", "banRank", "getSheet", "seeMore", "peekChip"]) {
+    for (const l of ["vi", "en", "zh"]) assert.ok(D.ui[k] && D.ui[k][l], k + "." + l);
+  }
+  assert.ok(D.ui.banTitle.vi.split(/\s+/).length <= 9);
+  for (const l of ["vi", "en", "zh"]) assert.ok(D.ui.banTitle[l].includes("{v}") && D.ui.amt[l].includes("{v}"), l);
+});
+
 test("headlines stay short: 12 words max per Vietnamese sentence", () => {
   const long = ["condGeneral", "cConds", "condMib", "disclaimer", "b5Assume", "medianFoot"];
   const bad = [];
