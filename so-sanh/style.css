@@ -593,3 +593,83 @@ header.nav { top: calc(var(--hdr-top, 0px) * -1); }
   .pg { flex: 1; min-width: 0; width: auto; }
   .pg--next { margin-left: 0; }
 }
+
+
+/* ======================= v5: clearer blocks, clearer buttons ======================= */
+:root {
+  --bg-alt: #E6EDF7;            /* band behind every other block: 1.17:1 against white */
+  --panel-line: #AEBCD0;        /* card edge: 1.65:1 on the band */
+  --edge: #6E85AE;              /* edge of tabs and choices: 3.7:1 on white, 3.2:1 on the band */
+  --c-good: #DDF3E3;
+  --c-weak: #FCE3E3;
+  --c-mid: #FFF4D6;
+}
+@media (min-width: 761px) { .block { padding: 64px 0; } }
+
+/* cards */
+.panel, .kpi, .heat-wrap, .conds { border-color: var(--panel-line); box-shadow: 0 2px 10px rgba(11, 31, 77, .08); }
+
+/* one colour per block: 4px bar on top, icon, dot in the section nav */
+.tone-lime { --tone: #8DC63F; --tone-bg: #EEF7E2; --tone-ink: #3B6D11; }
+.tone-amber { --tone: #E8A317; --tone-bg: #FFF4D6; --tone-ink: #7A5200; }
+.tone-blue { --tone: #1F5FD6; --tone-bg: #E6EEFB; --tone-ink: #1849AB; }
+.tone-sky { --tone: #2EA3F2; --tone-bg: #E3F3FD; --tone-ink: #0B5E8F; }
+.tone-navy { --tone: #0B1F4D; --tone-bg: #E4E8F0; --tone-ink: #0B1F4D; }
+.tone-teal { --tone: #0F9D8A; --tone-bg: #DFF4F1; --tone-ink: #0A6B5E; }
+.tone-score { --tone: #8DC63F; --tone-bg: rgba(255, 255, 255, .12); --tone-ink: #8DC63F; }
+.block[class*="tone-"] { border-top: 4px solid var(--tone); }
+.block[class*="tone-"] .h-ic { background: var(--tone-bg); color: var(--tone-ink); }
+.toc-in a[class*="tone-"]::before { content: ""; flex: none; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--tone); }
+
+/* summary block: navy band */
+.block.tone-score, .block.alt.tone-score { background: var(--navy); color: #C9D6EE; }
+.tone-score .sec-head h2 { color: #fff; }
+.tone-score .panel { border-color: transparent; }
+.tone-score .cta { background: #152C66; border: 1px solid rgba(255, 255, 255, .18); }
+.tone-score .conds { border-color: transparent; }
+
+/* verdict card: navy, lime number */
+.v-side { background: var(--navy); border-color: var(--navy); color: #fff; }
+.v-side .v-pct { color: var(--c-te); }
+.v-side .chips li { color: #fff; }
+.v-side .chips .ic { color: var(--c-te); }
+
+/* tables: green = has it, red = doesn't, amber = partly / not known; TMGM column outlined */
+.heat .lv-good, .hp-c.lv-good { background: var(--c-good); }
+.heat .lv-weak, .hp-c.lv-weak { background: var(--c-weak); }
+.heat .lv-mid, .hp-c.lv-mid { background: var(--c-mid); box-shadow: none; }
+.heat td.tmc { box-shadow: inset 0 0 0 2px var(--c-tm); }
+
+/* buttons, level 1: main action (lime) */
+.btn { min-height: 48px; padding: 0 22px; font-size: 1rem; font-weight: 700; background: var(--c-te); color: var(--navy); border: 0; box-shadow: 0 4px 12px rgba(11, 31, 77, .18); }
+.btn:hover { background: #7DB535; }
+.cta .btn.light { background: var(--c-te); color: var(--navy); }
+.cta .btn.light:hover { background: #7DB535; }
+
+/* buttons, level 2: white, 2px navy edge */
+.btn.ghost, .pg, .nav-inner .back, .blk-fold > summary, .calc-fold > summary, .chip--acc, .peek-bar .btn.light {
+  background: #fff; border: 2px solid var(--navy); color: var(--navy); box-shadow: none; }
+.btn.ghost:hover, .pg:hover, .nav-inner .back:hover, .blk-fold > summary:hover, .calc-fold > summary:hover, .chip--acc:hover, .peek-bar .btn.light:hover { background: #EEF3FA; border-color: var(--navy); }
+.btn.ghost-d { border: 2px solid rgba(255, 255, 255, .85); }
+.calc-fold { background: transparent; border: 0; box-shadow: none; }
+.calc-fold > summary { border-radius: 12px; min-height: 48px; }
+.calc-fold[open] > summary { border-bottom: 2px solid var(--navy); }
+.calc-fold .calc { margin-top: 10px; border: 1px solid var(--panel-line); border-radius: var(--r); box-shadow: 0 2px 10px rgba(11, 31, 77, .08); }
+.cf-v { color: var(--text-2); }
+.blk-fold > summary { color: var(--navy); }
+.blk-fold .fo-o, .blk-fold[open] .fo-c { display: none; }
+.blk-fold[open] .fo-o { display: inline; }
+
+/* "Q4 · days left" is information, not a button */
+.chip--warn { background: transparent; border-color: transparent; padding-left: 2px; color: #7A5200; }
+
+/* buttons, level 3: tabs and choices (light fill, 3:1 edge; chosen = navy with lime underline) */
+.tab-list button, .toc-in a, .hp-tab { background: #EEF3FA; border: 1.5px solid var(--edge); color: var(--navy); }
+.tab-list button:hover, .toc-in a:hover, .hp-tab:hover { border-color: var(--navy); color: var(--navy); }
+.tab-list button[aria-selected="true"], .toc-in a.on, .hp-tab[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; box-shadow: inset 0 -3px 0 var(--c-te); }
+.tab-list .t-p { color: #0A7D51; }
+.langs { background: #EEF3FA; border: 1.5px solid var(--edge); }
+.langs button { color: var(--navy); }
+.pick-sel select { border: 1.5px solid var(--edge); }
+.vs-card { border: 2px solid var(--edge); }
+.vs-card:hover { border-color: var(--navy); }

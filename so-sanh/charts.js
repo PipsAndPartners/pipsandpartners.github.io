@@ -92,7 +92,7 @@
     }
     if (o.yTitle) g += `<text class="ax ayt" x="6" y="16">${esc(o.yTitle)}</text>`;
     for (const x of o.xTicks || [0, 1, 2, 3, 4, 5].map((i) => (xMax * i) / 5)) {
-      g += `<text class="ax axx" x="${X(x).toFixed(1)}" y="${H - P.b + 26}">${esc(fx(x))}</text>`;
+      g += `<text class="ax axx" x="${X(x).toFixed(1)}" y="${H - P.b + 26}"${x >= xMax ? ' style="text-anchor:end"' : ""}>${esc(fx(x))}</text>`;
     }
     // labels near the right edge are drawn to the left of their line so they stay inside the chart
     const mark = (x, cls, text, dy) => {
@@ -128,7 +128,7 @@
   function heat(cols, rows, levels) {
     const head = `<tr><th scope="col"></th>${cols.map((c) => `<th scope="col"${c.tm ? ' class="tm"' : ""}>${esc(c.label)}</th>`).join("")}</tr>`;
     const body = rows.map((r) =>
-      `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c) => `<td class="lv-${c.lv}">${esc(c.text)}<span class="sr"> (${esc(levels[c.lv])})</span></td>`).join("")}</tr>`
+      `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c, i) => `<td class="lv-${c.lv}${cols[i] && cols[i].tm ? " tmc" : ""}">${esc(c.text)}<span class="sr"> (${esc(levels[c.lv])})</span></td>`).join("")}</tr>`
     ).join("");
     return `<div class="heat-wrap"><table class="heat">${head}${body}</table></div>`;
   }
