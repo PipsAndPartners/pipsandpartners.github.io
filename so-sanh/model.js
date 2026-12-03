@@ -79,7 +79,7 @@
   const netGold = (D, b) => (b ? b.std.costGold - stdRate(b).gold : tmAcc(D).costGold - tmAcc(D).gold);
 
   // ---------- rebate by account type ----------
-  // One row per TMGM account (Edge, Classic, Prime, STD, STD05) against the rival account of the same kind.
+  // One row per TMGM account (Edge, Classic, Prime, STD) against the rival account of the same kind.
   // rv: { acc, fx, gold } | "none" (rival has no such account: only = true) | null (no usable number: hidden).
   // fxWin / goldWin: TMGM pays more per lot. show: at least one win, or only. Edge uses the Q4 rate while it runs.
   function accountPairs(D, b, inp, today) {

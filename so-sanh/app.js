@@ -1,7 +1,7 @@
 /* "More Detail" page of the deck's Compare slide: TMGM vs each broker, one tab per broker, EN / VI / 中文.
    A block is hidden when TMGM is not ahead on it. ?mode=public = anonymised overview only (for ads).
    Rival data + MIB/IB tiers come from ../locked.js (open mode: window.PP_OPEN; locked: key saved by the deck, "pp-key").
-   Hidden figures (like the deck): MIB reward amounts and the STD05 rebate stay blurred until the view code
+   Hidden figures (like the deck): MIB reward amounts stay blurred until the view code
    (SHA-256 of "pp-peek:" + code = MIB.meta.peekCode, remembered as "pp-peek"); TMGM's bars still show it is higher. */
 (function () {
   const D = window.BID, M = window.BidModel, CH = window.Charts, esc = CH.esc;
@@ -137,7 +137,7 @@
   const features = () => FEATURES.filter(([k]) => k !== "contest" || M.competitionActive(D, today));
   const MARK = { good: "✓", mid: "•", weak: "✗" };
   const CHIP_ICON = { rebFx: "coins", rebGold: "coins", share: "coins", netGold: "candles", mib: "users", swap: "repeat", ibPay: "calendar", credit: "gift", points: "star", contest: "trophy", income: "chart" };
-  const KIND = { raw: "kRaw", low: "kLow", mid: "kMid", std: "kStd", high: "kHigh" };
+  const KIND = { raw: "kRaw", low: "kLow", mid: "kMid", std: "kStd" };
   const LEVELS = () => ({ good: L("lvGood"), mid: L("lvMid"), weak: L("lvWeak") });
   const isoDay = (d) => d.toISOString().slice(0, 10);
   const DATE_LOCALE = { en: "en-GB", vi: "vi-VN", zh: "zh-CN" };

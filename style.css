@@ -973,7 +973,7 @@ html { scroll-padding-top: 5.5rem; }
 @media (max-width: 640px) { .lock-card { padding: 1.5rem 1rem; } .lock-form .btn { width: 100%; justify-content: center; } }
 @media print { .lock-form, .lock-contact { display: none; } }
 
-/* ---------- phần che mờ (rebate STD05, KM đặc biệt MIB): số giả làm mờ + khung liên hệ BDM, nhập mã xem ---------- */
+/* ---------- phần che mờ (KM đặc biệt MIB): số giả làm mờ + khung liên hệ BDM, nhập mã xem ---------- */
 .peek-val { filter: blur(5px); user-select: none; color: var(--blue); }
 .peek-cell { display: inline-flex; align-items: center; gap: .4rem; }
 .peek-cell .peek-val { font-size: 1.05rem; }

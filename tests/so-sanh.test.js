@@ -43,7 +43,8 @@ test("public so-sanh/data.js holds no rival data and no reward tiers (they come 
   const txt = fs.readFileSync(here("data.js"), "utf8");
   assert.match(txt, /mibTiers: \[\],\s+ibTiers: \[\],/);
   assert.match(txt, /brokers: \[\],/);
-  assert.ok(fresh.accounts.find((a) => a.name === "STD05").peek, "STD05 is a hidden figure");
+  assert.ok(!fresh.accounts.some((a) => a.peek), "no hidden rebate");
+  assert.equal(fresh.accounts.map((a) => a.name).join(","), "Edge,Classic,Prime,STD");
 });
 
 test("every text has vi, en and zh", () => {
@@ -231,23 +232,23 @@ test("verdict card: rewards first, the broker's own order, wins only, 3 at most"
 test("rebate by account type: the pairs in PLAN_UI_V3 §5.3 (net deposit 340,000, Q4 running)", needs, () => {
   const code = (id, day = today) => M.accountPairs(D, B(id), inp, day)
     .map((p) => p.tm.name + ":" + (p.only ? "only" : p.show ? (p.fxWin ? "F" : "") + (p.goldWin ? "G" : "") + (p.q4 ? "q4" : "") : "-")).join(" ");
-  assert.equal(code("exness"), "Edge:FGq4 Classic:FG Prime:FG STD:FG STD05:only");
-  assert.equal(code("xm"), "Edge:Fq4 Classic:- Prime:only STD:FG STD05:only");
-  assert.equal(code("hfm"), "Edge:- Classic:- Prime:only STD:FG STD05:only");
-  assert.equal(code("vantage"), "Edge:FGq4 Classic:- Prime:- STD:FG STD05:only");
-  assert.equal(code("avatrade"), "Edge:FGq4 Classic:- Prime:only STD:FG STD05:only");
-  assert.equal(code("axi"), "Edge:Fq4 Classic:- Prime:only STD:FG STD05:only");
-  assert.equal(code("puprime"), "Edge:FGq4 Classic:- Prime:only STD:FG STD05:-"); // PU: IB markup, STD05 not claimed
-  assert.equal(code("vt"), "Edge:FGq4 Classic:- Prime:- STD:FG STD05:-"); // estimates: no "only" claims
+  assert.equal(code("exness"), "Edge:FGq4 Classic:FG Prime:FG STD:FG");
+  assert.equal(code("xm"), "Edge:Fq4 Classic:- Prime:only STD:FG");
+  assert.equal(code("hfm"), "Edge:- Classic:- Prime:only STD:FG");
+  assert.equal(code("vantage"), "Edge:FGq4 Classic:- Prime:- STD:FG");
+  assert.equal(code("avatrade"), "Edge:FGq4 Classic:- Prime:only STD:FG");
+  assert.equal(code("axi"), "Edge:Fq4 Classic:- Prime:only STD:FG");
+  assert.equal(code("puprime"), "Edge:FGq4 Classic:- Prime:only STD:FG"); // PU: IB markup
+  assert.equal(code("vt"), "Edge:FGq4 Classic:- Prime:- STD:FG"); // estimates: no "only" claims
   // Edge gold vs Exness Zero (2.7): base 2 loses, Q4 wins from 100,000 net deposit only
   const edgeGold = (deposit, day = today) => M.accountPairs(D, B("exness"), { ...inp, deposit }, day)[0].goldWin;
   assert.equal(edgeGold(99999), false);
   assert.equal(edgeGold(100000), true);
   // after Q4 ends Edge is back to 2/2: only Exness and AvaTrade FX remain
   const after = new Date("2027-01-05T00:00:00Z");
-  assert.equal(code("exness", after), "Edge:F Classic:FG Prime:FG STD:FG STD05:only");
-  assert.equal(code("avatrade", after), "Edge:F Classic:- Prime:only STD:FG STD05:only");
-  assert.equal(code("puprime", after), "Edge:- Classic:- Prime:only STD:FG STD05:-");
+  assert.equal(code("exness", after), "Edge:F Classic:FG Prime:FG STD:FG");
+  assert.equal(code("avatrade", after), "Edge:F Classic:- Prime:only STD:FG");
+  assert.equal(code("puprime", after), "Edge:- Classic:- Prime:only STD:FG");
 });
 
 test("trading competition: shown until registration closes, contest win only then", needs, () => {
@@ -331,7 +332,7 @@ test("charts: escape text, median line, coins, 12-month strip, ladder, date stri
   assert.equal((dots.match(/class="rk tm"/g) || []).length, 1);
   const ld = CH.ladder([
     { kind: "Raw", tm: "Edge", rv: "Zero", cells: [{ show: true, tm: 5, rv: 0, tmText: "5", rvText: "0", max: 5 }, { show: false }] },
-    { kind: "High", tm: "STD05", rv: null, cells: [{ show: true, tm: 15, rv: null, tmText: "15", max: 15 }, { show: true, tm: 23, rv: null, tmText: "23", max: 23 }] },
+    { kind: "High", tm: "X", rv: null, cells: [{ show: true, tm: 15, rv: null, tmText: "15", max: 15 }, { show: true, tm: 23, rv: null, tmText: "23", max: 23 }] },
   ], { cols: ["FX", "Gold"], noneText: "None" });
   assert.equal((ld.match(/class="ld-bar tm"/g) || []).length, 3);
   assert.equal((ld.match(/class="ld-bar rv"/g) || []).length, 1);
@@ -345,7 +346,7 @@ test("charts: escape text, median line, coins, 12-month strip, ladder, date stri
   assert.ok(!hm.includes("14,900") && !hm.includes("14900"));
   assert.ok(hm.includes('class="hb-b" style="width:100.00%"') && hm.includes('class="hb-b" style="width:72.00%"'));
   assert.ok(hm.includes("TMGM: hidden"));
-  const lm = CH.ladder([{ kind: "High", tm: "STD05", rv: null, cells: [{ show: true, mask: true, tm: 15, rv: null, tmText: "", max: 10 }] }], { cols: ["FX"], noneText: "None", maskText: "hidden" });
+  const lm = CH.ladder([{ kind: "High", tm: "X", rv: null, cells: [{ show: true, mask: true, tm: 15, rv: null, tmText: "", max: 10 }] }], { cols: ["FX"], noneText: "None", maskText: "hidden" });
   assert.ok(lm.includes("ld-bar tm masked") && !/>15</.test(lm));
   // v4: end-of-line names (pushed apart), area under a series, y-axis title
   const nl = CH.lines([{ cls: "rv", name: "Other", pts: [[0, 0], [10, 8.9]] }, { cls: "tm", name: "TMGM", area: true, pts: [[0, 1], [10, 9]] }], { yTitle: "USD/month" });
