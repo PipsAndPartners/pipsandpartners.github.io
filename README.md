@@ -64,20 +64,19 @@ node scripts/lock.mjs --rotate              # đổi khóa nội dung, giữ m�
 
 Mỗi lần sửa số thì chạy lại `lock.mjs` rồi đẩy `locked.js`. Lưu ý: mọi thứ từng đẩy lên GitHub trước đây vẫn nằm trong lịch sử repo; khóa chỉ bảo vệ từ lần đẩy kế tiếp.
 
-## Che mờ bằng mã xem (slide 5 và slide 9)
+## Che mờ bằng mã xem (slide 9)
 
-Hai phần hiện mờ kèm khung **Liên hệ BDM** (WhatsApp có sẵn lời nhắn, Telegram) và ô nhập mã xem:
+Phần hiện mờ kèm khung **Liên hệ BDM** (WhatsApp có sẵn lời nhắn, Telegram) và ô nhập mã xem:
 
-- Slide 05 Tài khoản: rebate FX và vàng của **STD05** (ô trong bảng, thanh biểu đồ; đoạn ghi chú chi phí và lời thoại đổi sang bản không nhắc số STD05). Chi phí khách vẫn hiện.
 - Slide 09 KM: mở sẵn tab **KM tháng IB** (đứng trước, không che); tab **KM đặc biệt MIB** đứng sau và bị che (tiêu đề thành "tới ••• USD", biểu đồ bậc giả làm mờ, ẩn nút Tùy chỉnh bậc). Đối tượng IB chỉ thấy KM tháng IB.
 
-Nhập đúng mã thì mở cả hai, trình duyệt nhớ lại; menu có nút **Ẩn lại**. Người đã mở khóa bằng mã PP-… (khi không ở chế độ mở) thấy luôn. Tài khoản nào cần che: đặt `peek: true` trong `accounts` của `content.js`.
+Nhập đúng mã thì mở, trình duyệt nhớ lại; menu có nút **Ẩn lại**. Người đã mở khóa bằng mã PP-… (khi không ở chế độ mở) thấy luôn. Hiện không tài khoản nào bị che; muốn che rebate của một tài khoản thì đặt `peek: true` trong `accounts` của `content.js`.
 
 ```bash
 node scripts/peek-code.mjs 123456   # đổi mã xem (ai đã nhập mã cũ phải nhập lại)
 ```
 
-`content.js` chỉ giữ SHA-256 của mã (`meta.peekCode`); mã gốc ghi ở `private/peek-code.txt`. Đây là lớp che trên giao diện, **không phải mã hóa**: khi còn che, HTML chỉ có số giả, nhưng số thật vẫn nằm trong `content.js` / `locked.js`, và slide Ví dụ, So sánh vẫn tính bằng số thật (thưởng KM MIB, chọn được STD05).
+`content.js` chỉ giữ SHA-256 của mã (`meta.peekCode`); mã gốc ghi ở `private/peek-code.txt`. Đây là lớp che trên giao diện, **không phải mã hóa**: khi còn che, HTML chỉ có số giả, nhưng số thật vẫn nằm trong `content.js` / `locked.js`, và slide Ví dụ, So sánh vẫn tính bằng số thật (thưởng KM MIB).
 
 ## Slide 11: Ví dụ MIB
 
@@ -92,7 +91,7 @@ Danh sách 29 quốc gia và vùng lãnh thổ TMGM chưa nhận khách, chia th
 - Nút lớn **More Detail** ở slide So sánh mở `so-sanh/#lang=<ngôn ngữ>` trong tab mới, vào thẳng tab mặc định `data.bidding.defaultTab` trong phần khóa (link có `#vs=overview` thì mở Tổng quan). Trang có nút quay về slide So sánh.
 - Trang so TMGM với từng sàn, mỗi sàn một tab (EN / VI / 中文): KM, Trading Competition, rebate theo loại tài khoản, thu nhập, đi đường dài, khách. Khối nào TMGM không hơn thì ẩn.
 - Số các sàn đối thủ và bậc KM MIB/IB nằm trong phần khóa: `private/locked-source.json` → `data.bidding.brokers` (cùng `data.mibTiers`, `data.ibTiers`). Sửa xong chạy `node scripts/lock.mjs --open` (đang ở chế độ mở; bỏ `--open` để khóa lại). Chế độ khóa: trang dùng khóa trang chính đã nhớ (`pp-key`); chưa có thì hiện thẻ "Trang này cần mã truy cập".
-- Số KM MIB và rebate STD05 bị che như slide 5 và 9: thanh của TMGM vẫn dài nhất, số hiện mờ. Nhập mã xem (cùng mã, nhớ ở `pp-peek`) thì hiện số.
+- Số KM MIB bị che như slide 9: thanh của TMGM vẫn dài nhất, số hiện mờ. Nhập mã xem (cùng mã, nhớ ở `pp-peek`) thì hiện số.
 - File: `so-sanh/data.js` (câu chữ, số công khai của TMGM), `app.js`, `model.js`, `charts.js`, `calc.js` (bản riêng), `style.css`, `icons.js`. Test: `tests/so-sanh.test.js`.
 - Đổi CSS/JS trong `so-sanh/`: tăng `?v=` trong `so-sanh/index.html`.
 - Giao diện (v4): font Be Vietnam Pro, màu navy / xanh / lime như trang chính; header có logo TMGM. Chỉ mục lục (KM · Cuộc thi · Rebate…) dính khi cuộn, mục đang xem sáng lên; nút ↑ lên đầu; cuối tab sàn có nút sàn trước / sau; đổi tab giữ nguyên phần đang xem. Dải mỏng đầu trang: Q4 còn bao nhiêu ngày và nút "Số ẩn · Nhập mã" (bấm mới mở ô nhập mã).

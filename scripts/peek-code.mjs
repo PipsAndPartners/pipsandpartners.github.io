@@ -1,4 +1,4 @@
-// Đổi mã xem phần che mờ (rebate STD05 ở slide Tài khoản, KM đặc biệt MIB ở slide KM).
+// Đổi mã xem phần che mờ (KM đặc biệt MIB ở slide KM).
 //
 //   node scripts/peek-code.mjs <mã mới>    ghi SHA-256 của mã mới vào meta.peekCode trong content.js
 //

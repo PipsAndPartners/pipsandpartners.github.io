@@ -29,14 +29,13 @@
 
     // TMGM accounts: official rebate table (TMGM_DOC/TMGM Full Rebate Table MIB - EN.pdf, forex / bullion).
     // kind = row in the account ladder: raw (ECN, client pays a fee: Edge 7 USD/lot FX, 5 USD/lot gold),
-    // low (no fee, low spread), mid (no fee, mid rebate), std (standard), high (high rebate).
-    // The tab headline compares STD with each rival's standard account. peek = figure hidden until the view code.
+    // low (no fee, low spread), mid (no fee, mid rebate), std (standard).
+    // The tab headline compares STD with each rival's standard account.
     accounts: [
       { name: "Edge", kind: "raw", fx: 2, gold: 2, costFx: 7, costGold: 15, q4: true },
       { name: "Classic", kind: "low", fx: 4, gold: 4, costFx: 9, costGold: 17 },
       { name: "Prime", kind: "mid", fx: 7, gold: 10, costFx: 12, costGold: 24 },
       { name: "STD", kind: "std", fx: 10, gold: 20, costFx: 18, costGold: 33 },
-      { name: "STD05", kind: "high", fx: 15, gold: 23, costFx: 22, costGold: 36, peek: true },
     ],
     pitchAccount: "STD",
 
@@ -275,7 +274,6 @@
       kLow: T("Spread thấp", "Low spread", "低点差"),
       kMid: T("Rebate vừa", "Mid rebate", "中等返佣"),
       kStd: T("Tiêu chuẩn", "Standard", "标准"),
-      kHigh: T("Rebate cao", "High rebate", "高返佣"),
       kindHead: T("Tài khoản", "Account", "账户"),
       onlyTm: T("Chỉ TMGM", "Only at TMGM", "仅 TMGM"),
       noSuch: T("Không có", "None", "无"),

@@ -4,7 +4,7 @@
  * - Đối tượng MIB/IB: trong danh sách slide (nút menu) hoặc ?a=ib
  * - Trình bày: nút "Present", phím P, hoặc ?present
  * - Slide KM MIB/IB, Ví dụ, So sánh cần mã truy cập: nội dung thật nằm trong locked.js (mã hóa, xem lock.js và scripts/lock.mjs)
- * - Rebate STD05 (slide Tài khoản) và KM đặc biệt MIB (slide KM) hiện mờ, có nút Liên hệ BDM; nhập mã xem (meta.peekCode, scripts/peek-code.mjs) để hiện
+ * - KM đặc biệt MIB (slide KM) hiện mờ, có nút Liên hệ BDM; nhập mã xem (meta.peekCode, scripts/peek-code.mjs) để hiện
  * Logic tính toán nằm ở calc.js, dates.js, contact.js (có test trong tests/).
  */
 (function () {
@@ -76,7 +76,7 @@
     how: { role: (qs.get("a") || store.get("mib-aud")) === "ib" ? "ib" : "mib", acc: "STD" },
     // Mã truy cập: chưa nhập đúng thì 3 slide (KM, Ví dụ, So sánh) chỉ hiện khung khóa
     unlocked: false, code: "", lockMsg: "",
-    // Mã xem phần che mờ (rebate STD05, KM đặc biệt MIB): nhớ bằng chính mã băm, đổi meta.peekCode thì mọi người phải nhập lại
+    // Mã xem phần che mờ (KM đặc biệt MIB): nhớ bằng chính mã băm, đổi meta.peekCode thì mọi người phải nhập lại
     peek: !!D.meta.peekCode && store.get("pp-peek") === D.meta.peekCode, peekCode: "", peekMsg: "",
     banner: true, first: true,
   };
@@ -691,7 +691,7 @@
           <p class="legend"><span><i class="sw sw--blue"></i>${L(s.barRebate)}</span><span><i class="sw sw--muted"></i>${L(s.barCost)}</span></p>
           <div id="pairs">${pairs()}</div>
         </div>
-        ${fold(s.costFold, `<p class="insight">${L(peekOn("tai-khoan") && s.insightPeek ? s.insightPeek : s.insight)}</p><p class="fine">${L(s.footnote)}</p>`)}
+        ${fold(s.costFold, `<p class="insight">${L(s.insight)}</p><p class="fine">${L(s.footnote)}</p>`)}
       </div>
     </div>`, "sec--soft");
   };
@@ -1084,7 +1084,7 @@
   }
   const setLockMsg = (t) => { state.lockMsg = t; document.querySelectorAll(".lock-msg").forEach((el) => (el.textContent = t)); };
 
-  // ---------- phần che mờ: rebate STD05 (slide Tài khoản) và KM đặc biệt MIB (slide KM) ----------
+  // ---------- phần che mờ: KM đặc biệt MIB (slide KM) ----------
   // Không phải mã hóa: khi còn che, HTML chỉ có số giả bị làm mờ; nhập đúng mã xem (so SHA-256 với meta.peekCode) thì hiện số thật.
   // Người đã mở khóa bằng mã PP-… (chế độ khóa) thấy luôn, không cần mã xem.
   const peekShown = () => state.peek || (state.unlocked && !window.PP_OPEN);
@@ -1324,7 +1324,7 @@
     if (el.hidden) return;
     const id = visible()[state.idx], part = D.parts[S[id].part];
     el.innerHTML = `<div class="notes-head"><b>${L(D.ui.notes)}</b><span>${L(part.label)} · ${L(D.ui.budget)} ${part.min} ${L(D.ui.minutes)}</span><span id="timer"></span></div>
-      <div class="notes-body">${L(S[id].notesPeek && peekOn(id) ? S[id].notesPeek : S[id].notes)}</div><p class="notes-keys">${L(D.ui.keys)}</p>`;
+      <div class="notes-body">${L(S[id].notes)}</div><p class="notes-keys">${L(D.ui.keys)}</p>`;
     tick();
   }
   function tick() {

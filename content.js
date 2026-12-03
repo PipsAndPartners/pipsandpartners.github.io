@@ -41,7 +41,7 @@
       contactEmail: "precy.vuong@tmgm.com",
       // Quy tắc "gộp nhánh, lot +50%" bị đánh dấu Internal: chỉ bật khi TMGM đã cho phép chia sẻ với đối tác.
       showInternal: false,
-      // Mã xem phần che mờ (slide Tài khoản: rebate STD05; slide KM: KM đặc biệt MIB). Chỉ lưu SHA-256 của "pp-peek:" + mã.
+      // Mã xem phần che mờ (slide KM: KM đặc biệt MIB). Chỉ lưu SHA-256 của "pp-peek:" + mã.
       // Đổi mã: node scripts/peek-code.mjs <mã mới> (mã gốc chỉ ghi ở private/peek-code.txt, không đẩy lên GitHub)
       peekCode: "c092480fcc4549cf6915ecfe42572130aa15436cd36c151d2c076dfe54ad2577",
       // Trang ưu đãi đầy đủ (slide Ưu đãi khác dẫn sang đây)
@@ -124,7 +124,7 @@
         relock: T("Khóa lại", "Lock again", "重新鎖定"),
         badge: T("Cần mã", "Code needed", "需存取碼"),
       },
-      // Phần che mờ (rebate STD05, KM đặc biệt MIB): vẫn thấy khung nhưng số bị làm mờ, có nút liên hệ BDM và ô nhập mã xem
+      // Phần che mờ (KM đặc biệt MIB): vẫn thấy khung nhưng số bị làm mờ, có nút liên hệ BDM và ô nhập mã xem
       peek: {
         title: T("Chỉ chia sẻ riêng với đối tác", "Shared privately with partners", "僅向合作夥伴私下提供"),
         m2: T(
@@ -219,8 +219,6 @@
       { name: "Classic", fx: 4, gold: 4, costFx: 9, costGold: 17, fit: ["chart"], fitText: T("Trader chủ động, nhạy chi phí", "Active, cost-sensitive traders", "活躍、重視成本的交易者") },
       { name: "Prime", fx: 7, gold: 10, costFx: 12, costGold: 24, fit: ["users"], fitText: T("Nhóm IB: MIB chia rebate cho Sub-IB", "IB groups: MIBs sharing rebates with Sub-IBs", "IB 團隊：MIB 與子代理分潤") },
       { name: "STD", fx: 10, gold: 20, costFx: 18, costGold: 33, fit: ["user"], fitText: T("Chỉ dành cho IB (khách trực tiếp)", "IBs only (direct clients)", "僅限 IB（直客）") },
-      // peek: rebate chỉ hiện sau khi nhập mã xem (meta.peekCode); chưa nhập thì che mờ, có nút liên hệ BDM
-      { name: "STD05", fx: 15, gold: 23, costFx: 22, costGold: 36, peek: true, fit: ["hourglass"], fitText: T("Giao dịch thưa, giữ lệnh dài", "Infrequent traders, long holds", "交易頻率低、長期持倉") },
     ],
 
     // TMGM 2026 Q4 ECN/EDGE IB Special Promotion (1/10–31/12/2026), nhóm RAW07/EDGE.
@@ -455,9 +453,9 @@
         core: T("1 khách hàng", "1 client", "1 位客戶"),
         streams: [
           {
-            icon: "candles", value: T("2–23 USD/lot", "USD 2–23/lot", "2–23 美元/手"), label: T("Rebate theo lot", "Per-lot rebate", "按手數返傭"), base: true, link: "tai-khoan",
+            icon: "candles", value: T("2–20 USD/lot", "USD 2–20/lot", "2–20 美元/手"), label: T("Rebate theo lot", "Per-lot rebate", "按手數返傭"), base: true, link: "tai-khoan",
             who: T("IB · MIB", "IB · MIB", "IB · MIB"),
-            detail: T("2–15 USD/lot Forex và 2–23 USD/lot vàng, tùy loại tài khoản.", "USD 2–15/lot on FX and USD 2–23/lot on gold, depending on account type.", "外匯 2–15 美元/手，黃金 2–23 美元/手，依帳戶類型而定。"),
+            detail: T("2–10 USD/lot Forex và 2–20 USD/lot vàng, tùy loại tài khoản.", "USD 2–10/lot on FX and USD 2–20/lot on gold, depending on account type.", "外匯 2–10 美元/手，黃金 2–20 美元/手，依帳戶類型而定。"),
           },
           {
             icon: "moon", value: T("30% tuần + 30–50% tháng", "30% weekly + 30–50% monthly", "每週 30% + 每月 30–50%"), label: T("Hoàn Swap", "Swap rebate", "隔夜利息返還"), link: "m4",
@@ -528,18 +526,12 @@
         metalFx: T("Forex", "FX", "外匯"),
         metalGold: T("Vàng", "Gold", "黃金"),
         footnote: T(
-          "*Chi phí khách = spread + phí giao dịch, ước tính. Edge, Classic, STD theo file khảo sát đối thủ (EURUSD và XAUUSD); Prime và STD05 theo ảnh chụp bảng rebate cũ, cần cập nhật. Spread thả nổi. Dầu, chỉ số, crypto: 1,5 USD/lot (STD05: 2 USD/lot); cổ phiếu: 0,02 USD.",
-          "*Client cost = spread + commission, estimated. Edge, Classic and STD follow the competitor research file (EURUSD and XAUUSD); Prime and STD05 come from an older rebate-table screenshot and need refreshing. Spreads float. Oil, indices, crypto: USD 1.5/lot (STD05: USD 2/lot); shares: USD 0.02.",
-          "*客戶成本 = 點差 + 手續費，為估算值。Edge、Classic、STD 依競爭對手調查檔（EURUSD 與 XAUUSD）；Prime 與 STD05 來自較舊的返傭表截圖，待更新。點差浮動。原油、股指、加密貨幣：1.5 美元/手（STD05：2 美元/手）；股票：0.02 美元。"
+          "*Chi phí khách = spread + phí giao dịch, ước tính. Edge, Classic, STD theo file khảo sát đối thủ (EURUSD và XAUUSD); Prime theo ảnh chụp bảng rebate cũ, cần cập nhật. Spread thả nổi. Dầu, chỉ số, crypto: 1,5 USD/lot; cổ phiếu: 0,02 USD.",
+          "*Client cost = spread + commission, estimated. Edge, Classic and STD follow the competitor research file (EURUSD and XAUUSD); Prime comes from an older rebate-table screenshot and need refreshing. Spreads float. Oil, indices, crypto: USD 1.5/lot; shares: USD 0.02.",
+          "*客戶成本 = 點差 + 手續費，為估算值。Edge、Classic、STD 依競爭對手調查檔（EURUSD 與 XAUUSD）；Prime 來自較舊的返傭表截圖，待更新。點差浮動。原油、股指、加密貨幣：1.5 美元/手；股票：0.02 美元。"
         ),
         costFold: T("Ghi chú chi phí", "Cost notes", "成本說明"),
         insight: T(
-          "<b>Rebate cao đi kèm chi phí cao cho khách:</b> STD05 trả 15 USD/lot FX nhưng khách tốn khoảng 22 USD, gấp 3 lần Edge. Q4 thu hẹp khoảng cách: Edge trả tới 5 USD trên 7 USD phí của khách.",
-          "<b>Higher rebates mean higher client costs:</b> STD05 pays USD 15/lot on FX but the client pays about USD 22, 3× Edge. Q4 narrows the gap: Edge pays up to USD 5 of the client's USD 7 commission.",
-          "<b>返傭越高，客戶成本越高：</b>STD05 外匯返傭 15 美元/手，但客戶成本約 22 美元，是 Edge 的 3 倍。Q4 縮小了差距：在客戶支付的 7 美元手續費中，Edge 最高可返 5 美元。"
-        ),
-        // Bản dùng khi rebate STD05 còn che (chưa nhập mã xem): không nhắc số của STD05
-        insightPeek: T(
           "<b>Rebate cao đi kèm chi phí cao cho khách:</b> STD trả 10 USD/lot FX nhưng khách tốn khoảng 18 USD, gấp hơn 2,5 lần Edge. Q4 thu hẹp khoảng cách: Edge trả tới 5 USD trên 7 USD phí của khách.",
           "<b>Higher rebates mean higher client costs:</b> STD pays USD 10/lot on FX but the client pays about USD 18, over 2.5× Edge. Q4 narrows the gap: Edge pays up to USD 5 of the client's USD 7 commission.",
           "<b>返傭越高，客戶成本越高：</b>STD 外匯返傭 10 美元/手，但客戶成本約 18 美元，超過 Edge 的 2.5 倍。Q4 縮小了差距：在客戶支付的 7 美元手續費中，Edge 最高可返 5 美元。"
@@ -551,14 +543,9 @@
           "<b>Mix account：</b>在體系內搭配多種帳戶類型。交易頻繁的客戶用 Edge/Classic，有助長期留住客戶；Prime 適合 IB 團隊（MIB 與子代理分潤）；STD 僅限擁有直客的 IB。"
         ),
         notes: T(
-          "Rebate cao đi kèm chi phí cao cho khách: STD05 trả 15 USD/lot nhưng khách tốn ~22 USD, gấp 3 lần Edge.<br>Khuyên phối hợp nhiều loại tài khoản; Edge/Classic cho khách giao dịch nhiều. Slide sau: Edge đang được tăng rebate.",
-          "Higher rebates mean higher client costs: STD05 pays USD 15/lot but the client pays ~USD 22, 3× Edge.<br>Recommend mixing account types; Edge/Classic for high-volume clients. Next slide: Edge rebates are boosted.",
-          "返傭越高，客戶成本越高：STD05 返傭 15 美元/手，但客戶成本約 22 美元，是 Edge 的 3 倍。<br>建議搭配多種帳戶；交易頻繁的客戶用 Edge/Classic。下一頁：Edge 返傭加碼。"
-        ),
-        notesPeek: T(
-          "Rebate cao đi kèm chi phí cao cho khách: STD trả 10 USD/lot nhưng khách tốn ~18 USD, gấp hơn 2,5 lần Edge. Rebate STD05 đang che: nhập mã xem nếu muốn nói tới.<br>Khuyên phối hợp nhiều loại tài khoản; Edge/Classic cho khách giao dịch nhiều. Slide sau: Edge đang được tăng rebate.",
-          "Higher rebates mean higher client costs: STD pays USD 10/lot but the client pays ~USD 18, over 2.5× Edge. STD05 rebates are hidden: enter the viewing code to discuss them.<br>Recommend mixing account types; Edge/Classic for high-volume clients. Next slide: Edge rebates are boosted.",
-          "返傭越高，客戶成本越高：STD 返傭 10 美元/手，但客戶成本約 18 美元，超過 Edge 的 2.5 倍。STD05 返傭已隱藏：如需說明請輸入查看碼。<br>建議搭配多種帳戶；交易頻繁的客戶用 Edge/Classic。下一頁：Edge 返傭加碼。"
+          "Rebate cao đi kèm chi phí cao cho khách: STD trả 10 USD/lot nhưng khách tốn ~18 USD, gấp hơn 2,5 lần Edge.<br>Khuyên phối hợp nhiều loại tài khoản; Edge/Classic cho khách giao dịch nhiều. Slide sau: Edge đang được tăng rebate.",
+          "Higher rebates mean higher client costs: STD pays USD 10/lot but the client pays ~USD 18, over 2.5× Edge.<br>Recommend mixing account types; Edge/Classic for high-volume clients. Next slide: Edge rebates are boosted.",
+          "返傭越高，客戶成本越高：STD 返傭 10 美元/手，但客戶成本約 18 美元，超過 Edge 的 2.5 倍。<br>建議搭配多種帳戶；交易頻繁的客戶用 Edge/Classic。下一頁：Edge 返傭加碼。"
         ),
       },
 
