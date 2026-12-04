@@ -228,7 +228,8 @@
     for (const cls of ["std", "raw"]) {
       const r = b[cls] && C.rebateRate(b[cls]);
       if (!r) continue;
-      const rv = { costFx: b[cls].costFx, costGold: b[cls].costGold, fx: r.fx, gold: r.gold };
+      const k = a.rvCost || 1; // rival cost factor, long game only
+      const rv = { costFx: b[cls].costFx * k, costGold: b[cls].costGold * k, fx: r.fx, gold: r.gold };
       let best = null;
       for (const nm of D.longCandidates) {
         const res = longevity(D, D.accounts.find((x) => x.name === nm), rv, a, w), end = res.months - 1;
