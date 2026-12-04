@@ -147,6 +147,16 @@ test("v6: banner is TMGM vs the broker on navy, texts in 3 languages and short",
   for (const l of ["vi", "en", "zh"]) assert.ok(D.ui.banTitle[l].includes("{v}") && D.ui.amt[l].includes("{v}"), l);
 });
 
+test("English counts of 1 use the singular (1 account type, 1 reward), other numbers and languages unchanged", () => {
+  const line = fs.readFileSync(here("app.js"), "utf8").split("\n").find((l) => l.includes("const one = "));
+  const mk = (lang) => new Function("st", "return " + line.replace(/^\s*const one = /, "").replace(/;\s*$/, ""))({ lang });
+  const en = mk("en");
+  assert.equal(en("Higher than HFM on 1 account types. 1 only at TMGM."), "Higher than HFM on 1 account type. 1 only at TMGM.");
+  assert.equal(en("TMGM beats XM on 1 rewards."), "TMGM beats XM on 1 reward.");
+  assert.equal(en("on 11 account types, 2.1 pairs, 21 months"), "on 11 account types, 2.1 pairs, 21 months");
+  assert.equal(mk("vi")("1 account types"), "1 account types");
+});
+
 test("headlines stay short: 12 words max per Vietnamese sentence", () => {
   const long = ["condGeneral", "cConds", "condMib", "disclaimer", "b5Assume", "medianFoot"];
   const bad = [];
