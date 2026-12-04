@@ -105,7 +105,7 @@
   const generalConds = () => D.ui.condGeneral.map((x) => fill(t(x), { date: D.updated }))
     .concat(M.competitionActive(D, today) ? [L("cDeposit", { sea: D.competition.depSea, dep: D.competition.dep })] : [])
     .concat([L("medianFoot"), L("rebFine"), L("onlyFoot"), L("promoBarsNote"),
-      L("b5Assume", { c: D.longevity.clients, l: D.longevity.lots, s: D.longevity.stop }), L("b6Note"), L("contestFoot"), L("estFoot")])
+      L("b5Assume", { c: D.longevity.clients, l: D.longevity.lots, s: D.longevity.stop, r: Math.round((D.longevity.rvCost - 1) * 100) }), L("b6Note"), L("contestFoot"), L("estFoot")])
     .concat(masked() ? [] : [t(D.ui.condMib)], M.competitionActive(D, today) ? D.ui.cConds.map((x) => t(x)) : []);
 
   // Short texts for the extras. b = null → TMGM (time-limited items checked against today). Returns { lv, text }.
@@ -155,7 +155,7 @@
       case "netGold": return L("cNetGold", { tm: n(m.tm, 1), rv: n(m.rv, 1), rival });
       case "mib": return L("cMib", { rival });
       case "swap": return L("cSwap", { rival });
-      case "ibPay": return L("cIbPay", { rival, how: L(b.ibPay === "life" ? "hLife" : b.ibPay === "first2" ? "hFirst2" : "hNone") });
+      case "ibPay": return L("cIbPay", { rival, how: L(b.ibPay === "first2" ? "hFirst2" : "hNone") });
       case "contest": return L("cContest", { v: usd(D.competition.pool), rival, how: L(b.contest === "demo" ? "hContestDemo" : "hContestNone") });
       case "credit": {
         const c = b.credit;
@@ -396,7 +396,7 @@
         delta: !p.only && w && !hide(p) && p.rv[k] > 0 ? pctS(((p.tm[k] - p.rv[k]) / p.rv[k]) * 100) : "",
       })),
     }));
-    const title = pairsN ? L("rebTitle", { rival: nm(b), n: pairsN }) + (onlyN ? " " + L("rebOnly", { m: onlyN }) : "") : L("rebOnlyAlone", { m: onlyN });
+    const title = pairsN ? L("rebTitle", { rival: nm(b), n: pairsN }) : L("rebOnlyAlone", { m: onlyN });
     return {
       title, note: "",
       body: panel("", 

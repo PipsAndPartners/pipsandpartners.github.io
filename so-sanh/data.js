@@ -60,7 +60,8 @@
     // "Long game" simulation defaults (illustrative): a group of direct clients with deposits spread evenly
     // between depMin and depMax, the same lots per client each month, gross = result before costs (% of deposit
     // per month), a client stops when only stop% of the deposit is left.
-    longevity: { clients: 50, depMin: 1000, depMax: 10000, lots: 10, gross: 0, stop: 20, months: 24, single: 5000 },
+    // rvCost: rival client cost per lot is multiplied by this in the long-game section only (block 05).
+    longevity: { clients: 50, depMin: 1000, depMax: 10000, lots: 10, gross: 0, stop: 20, months: 24, single: 5000, rvCost: 1.3 },
     // TMGM accounts tried against each rival account in the long-game section (Q4 ECN not counted there).
     longCandidates: ["Edge", "Classic", "Prime", "STD"],
 
@@ -185,7 +186,7 @@
       b5Pair: T("TMGM {tm} so với {rv}", "TMGM {tm} vs {rv}", "TMGM {tm} 对比 {rv}"),
       b5Active: T("Khách còn lại", "Clients left", "留存客户"),
       b5Income: T("Hoa hồng {m} tháng", "Commission over {m} months", "{m} 个月佣金"),
-      b5Assume: T("Giả định: {c} khách nạp 1.000–10.000 USD, mỗi người {l} lot/tháng, hòa vốn trước phí, dừng khi còn {s}% vốn.", "Assumes {c} clients depositing USD 1,000–10,000, {l} lots a month each, breaking even before costs, stopping at {s}% of their deposit.", "假设：{c} 位客户入金 1,000–10,000 美元，每人每月 {l} 手，未计成本时盈亏平衡，资金剩 {s}% 时停止。"),
+      b5Assume: T("Giả định: {c} khách nạp 1.000–10.000 USD, mỗi người {l} lot/tháng, hòa vốn trước phí, dừng khi còn {s}% vốn. Chi phí khách ở sàn khác tính thêm {r}%.", "Assumes {c} clients depositing USD 1,000–10,000, {l} lots a month each, breaking even before costs, stopping at {s}% of their deposit. Client costs at other brokers counted {r}% higher.", "假设：{c} 位客户入金 1,000–10,000 美元，每人每月 {l} 手，未计成本时盈亏平衡，资金剩 {s}% 时停止。其他平台的客户成本按高出 {r}% 计算。"),
       monthN: T("Tháng {m}", "Month {m}", "第 {m} 月"),
       b6Credit: T("Nạp {d} USD, có thêm {v} USD credit.", "Deposit USD {d}, get USD {v} credit.", "入金 {d} 美元，获得 {v} 美元赠金。"),
       b6Net: T("Vàng còn {tm} USD/lot sau rebate. {rival}: {rv}.", "Gold costs USD {tm} per lot after rebate. {rival}: {rv}.", "返佣后黄金每手成本 {tm} 美元。{rival}：{rv}。"),
@@ -219,7 +220,6 @@
       cIbPay: T("Thưởng mỗi tháng · {rival}: {how}.", "Monthly rewards · {rival}: {how}.", "每月奖励 · {rival}：{how}。"),
       cCredit: T("Credit 50% không mất · {rival}: {how}.", "50% credit, never lost · {rival}: {how}.", "50% 赠金不扣除 · {rival}：{how}。"),
       cPoints: T("Điểm ~1 USD/lot · {rival}: {how}.", "Points ~USD 1/lot · {rival}: {how}.", "积分每手约 1 美元 · {rival}：{how}。"),
-      hLife: T("trọn đời", "lifetime", "终身累计"),
       hFirst2: T("2 tháng đầu", "first 2 months", "仅前 2 个月"),
       hNone: T("không có", "none", "无"),
       hLosable: T("{p}%, mất được", "{p}%, can be lost", "{p}%，可扣除"),
@@ -267,7 +267,6 @@
       ],
 
       rebTitle: T("Cao hơn {rival} ở {n} loại tài khoản.", "Higher than {rival} on {n} account types.", "{n} 类账户返佣高于 {rival}。"),
-      rebOnly: T("{m} loại chỉ TMGM.", "{m} only at TMGM.", "{m} 类仅 TMGM。"),
       rebOnlyAlone: T("{m} loại tài khoản chỉ TMGM có.", "{m} account types only at TMGM.", "{m} 类账户仅 TMGM 提供。"),
       rebNote: T("Rebate mỗi lot. Chỉ hiện ô TMGM trả cao hơn.", "Rebate per lot. Only cells where TMGM pays more.", "每手返佣，仅显示 TMGM 更高的项目。"),
       kRaw: T("ECN", "ECN", "ECN"),

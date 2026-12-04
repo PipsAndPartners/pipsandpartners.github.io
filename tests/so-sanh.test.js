@@ -99,7 +99,7 @@ test("v5: every block but the two heroes has a colour, and only known colours ar
 
 test("v5: titles and verdict chips stay short (9 words max in Vietnamese, the dot not counted)", () => {
   const keys = ["o1Title", "o2Title", "o3Title", "o4All", "o4From", "o5Title", "o7Title", "cTitle", "cNoteShort",
-    "b1Title", "b1Sub", "b3Win", "b3WinHidden", "b4Title", "b5Title", "b6Credit", "b6Net", "b7Title", "rebTitle", "rebOnly",
+    "b1Title", "b1Sub", "b3Win", "b3WinHidden", "b4Title", "b5Title", "b6Credit", "b6Net", "b7Title", "rebTitle",
     "cRebFx", "cRebGold", "cShare", "cNetGold", "cMib", "cSwap", "cIbPay", "cCredit", "cPoints", "cContest", "ctaText", "peekTitle"];
   const long = keys.filter((k) => D.ui[k].vi.replace(/·/g, " ").trim().split(/\s+/).length > 9);
   assert.deepEqual(long, []);
@@ -320,6 +320,28 @@ test("long game: shown only when TMGM keeps more clients and pays more (Axi hidd
     assert.ok(lp.res.tm.active[end] > lp.res.rv.active[end], b.id);
     assert.ok(lp.res.tm.total > lp.res.rv.total, b.id);
   }
+});
+
+test("long game: rival client cost +30% (block 05 only), shown in the footnote; rival data untouched", needs, () => {
+  assert.equal(D.longevity.rvCost, 1.3);
+  const v = B("vantage"), before = JSON.stringify(v);
+  const lp = M.longPair(D, v, inp), end = lp.res.months - 1;
+  assert.equal(JSON.stringify(v), before, "broker data not changed");
+  assert.deepEqual([lp.tmName, lp.res.tm.active[end], lp.res.rv.active[end]], ["Prime", 24, 15]);
+  const kept = (id) => { const p = M.longPair(D, B(id), inp); return p && p.res.tm.active[p.res.months - 1] + "/" + p.res.rv.active[p.res.months - 1]; };
+  assert.deepEqual(["exness", "hfm", "puprime", "vt", "axi"].map(kept), ["33/3", "24/3", "24/7", "24/7", null]);
+  // the factor is used by the long game only
+  const app = fs.readFileSync(here("app.js"), "utf8"), model = fs.readFileSync(here("model.js"), "utf8");
+  assert.equal((model.match(/rvCost/g) || []).length, 1);
+  assert.ok(!/rvCost/.test(app.replace(/L\("b5Assume"[^\n]*/, "")));
+  for (const l of ["vi", "en", "zh"]) assert.ok(D.ui.b5Assume[l].includes("{r}"), l);
+});
+
+test("banner: a lifetime-milestone rival reads 'none' for monthly rewards; rebate title has no 'only at TMGM' part", () => {
+  const src = fs.readFileSync(here("app.js"), "utf8");
+  assert.ok(!src.includes('"hLife"') && !("hLife" in D.ui));
+  assert.ok(!src.includes('"rebOnly"') && !("rebOnly" in D.ui));
+  assert.match(src, /const title = pairsN \? L\("rebTitle", \{ rival: nm\(b\), n: pairsN \}\) :/);
 });
 
 test("Q4 ECN: days left and end date", () => {
