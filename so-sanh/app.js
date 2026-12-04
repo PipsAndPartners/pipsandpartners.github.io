@@ -20,7 +20,9 @@
   // ---------- text and numbers ----------
   const t = (o) => (o && typeof o === "object" ? o[st.lang] || o.en : o);
   const fill = (s, map) => s.replace(/\{(\w+)\}/g, (m, k) => (k in map ? map[k] : m));
-  const L = (k, map) => fill(t(D.ui[k]), map || {});
+  // English counts: "1 account types" -> "1 account type" (VI/ZH have no plural)
+  const one = (s) => (st.lang === "en" ? s.replace(/(?<![\d.,])1 (account type|reward|measure|pair|month|group|winner|broker|client)s\b/g, "1 $1") : s);
+  const L = (k, map) => one(fill(t(D.ui[k]), map || {}));
   const E = (k, map) => esc(L(k, map));
   const n = (v, d = 0) => new Intl.NumberFormat(LOCALE[st.lang], { maximumFractionDigits: d }).format(v);
   const usd = (v) => n(Math.round(v));
